@@ -1,31 +1,222 @@
-@media screen and (min-width: 75.5em) {
-  .container {
-    width: 70%;
-    padding-top: 100px;
-  }
-}
-.container {
-  text-align: center;
-  padding-top: 25px;
-  margin: auto;
-}
-.main {
-  margin: auto;
+/* ---------- type: self-hosted, so the "nothing third-party" promise on /about still holds ---------- */
+@font-face {
+  font-family: 'Overpass';
+  src: url('../assets/fonts/overpass-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
 }
 
-.ca a {
-  color: #41b883;
-}
+/* ---------- colour ---------- */
+:root {
+  color-scheme: light dark;
 
-.us a {
-  color: #1202ec;
+  /* the board: header, hero and footer. Same in light and dark. */
+  --field: #143c2e;
+  --field-deep: #0d2b21;
+  --field-light: #235a45;
+  --field-line: #2c5846;
+  --on-field: #f3f7f2;
+  --on-field-soft: #b1cabd;
+  --brass: #e0ad4e;
+  --shelf: #c9973f;
+  --leaf: #41b883;
+
+  /* the page */
+  --bg: #ffffff;
+  --panel: #f0f4f0;
+  --ink: #14211b;
+  --soft: #53645b;
+  --rule: #d6dfd8;
+  --link: #0e6a4a;
+  --blaze: #ff6f1f;
+  --on-blaze: #241002;
+  --warn: #a83c00;
+  --best: #fff1e6;
+
+  --gutter: max(5vw, 18px);
+  --content: 1200px;
 }
 @media (prefers-color-scheme: dark) {
-  .us a {
-    color: #6358ff;
+  :root {
+    --bg: #0c1411;
+    --panel: #15201b;
+    --ink: #e8efe9;
+    --soft: #a0b2a7;
+    --rule: #263730;
+    --shelf: #7a5c28;
+    --link: #74d3a8;
+    --warn: #ff9a5c;
+    --best: #24190f;
+  }
+}
+/* ammobin for the US keeps its blue */
+.us {
+  --field: #14294d;
+  --field-deep: #0c1b36;
+  --field-light: #274680;
+  --field-line: #2d4673;
+  --on-field-soft: #b3c1db;
+  --leaf: #8fb0ff;
+  --link: #1f45b8;
+}
+@media (prefers-color-scheme: dark) {
+  .us {
+    --link: #94b1ff;
   }
 }
 
-.pure-menu a {
-  color: #4f4f4f;
+/* ---------- base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 17px/1.5 'Overpass', 'Segoe UI', system-ui, sans-serif;
+  overflow-x: hidden;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+h1,
+h2 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.1rem, 5vw, 3.5rem);
+}
+h2 {
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+}
+h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+img,
+svg {
+  max-width: 100%;
+}
+a {
+  color: var(--link);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--blaze);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- shared pieces ---------- */
+.band {
+  padding-left: max(var(--gutter), calc((100% - var(--content)) / 2));
+  padding-right: max(var(--gutter), calc((100% - var(--content)) / 2));
+}
+.field {
+  background: var(--field);
+  color: var(--on-field);
+}
+.field a {
+  color: inherit;
+}
+.section {
+  padding-top: clamp(44px, 6vw, 76px);
+}
+.page-head {
+  padding-top: clamp(26px, 4vw, 48px);
+  padding-bottom: clamp(26px, 4vw, 44px);
+}
+.lede {
+  max-width: 60ch;
+  margin-top: 14px;
+  font-size: 1.12rem;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.field .lede {
+  color: var(--on-field-soft);
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 18px 2px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+.button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.input {
+  width: 100%;
+  min-height: 46px;
+  padding: 4px 12px 2px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 1rem;
+}
+.input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.capitalize {
+  text-transform: capitalize;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }

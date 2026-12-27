@@ -1,20 +1,34 @@
 <template>
-  <div class="container">
-    <div v-if="!isAmmoType">{{ $t('default.betaWarning') }}</div>
-    <h1>{{ $t('subType.title', { area, subType }) }}</h1>
-    <div class="pure-g row">
-      <sponsorship />
+  <div>
+    <div class="field band page-head listing-head">
+      <div>
+        <nuxt-link class="back" :to="`/${$i18n.locale}/${itemType}`">← {{ $t('default.' + itemType) }}</nuxt-link>
+        <h1>{{ title }}</h1>
+        <p class="lede">
+          <template v-if="aka">{{ $t('subType.alsoSoldAs', { aka }) }} </template>
+          <template v-if="lowest">
+            {{ $t('subType.from') }} <strong>{{ lowest }}</strong> {{ $t('table.perRound') }}.
+          </template>
+          <template v-if="!isAmmoType">{{ $t('default.betaWarning') }}</template>
+        </p>
+      </div>
+      <figure v-if="figure">
+        <cartridge :name="subType" side :style="{ '--mm': figure.scale }" />
+        <figcaption>{{ figure.caption }}</figcaption>
+      </figure>
+      <type-mark v-else :type="isAmmoType ? itemType : subType" />
     </div>
+    <div class="band"><sponsorship /></div>
     <flat-list
       v-if="!error"
+      class="band"
       :rows="itemsFlatListings ? itemsFlatListings.items : []"
       :pages="itemsFlatListings ? itemsFlatListings.pages : 0"
       :item-type="itemType"
       :subType="subType"
-      :vendors="[null].concat((vendors || []).map(i => i.name))"
+      :vendors="(vendors || []).map((i) => i.name)"
       :loading="!itemsFlatListings || loading"
       :page.sync="page"
-      :pageSize.sync="pageSize"
       :province.sync="province"
       :vendor.sync="vendor"
       :query.sync="query"
@@ -22,18 +36,25 @@
       :sortOrder.sync="sortOrder"
       :brand.sync="brand"
     />
-    <div v-show="error">ERROR {{ error }}</div>
+    <div v-else class="band listing-error" role="alert">
+      <h2>{{ $t('table.failed') }}</h2>
+      <p>{{ $t('table.failedText') }}</p>
+      <button class="button" @click="load()">{{ $t('table.retry') }}</button>
+    </div>
   </div>
 </template>
 
 <script lang="ts">
 import FlatList from '~/components/flat-list.vue'
 import Sponsorship from '~/components/sponsorship.vue'
-import { getUrl } from '~/helpers'
+import Cartridge from '~/components/cartridge.vue'
+import TypeMark from '~/components/type-mark.vue'
+import { getCountry, getUrl, formatUnitCost, flagDoubtful } from '~/helpers'
 import { ITEM_TYPES, AMMO_TYPES } from '~/components/constants'
+import { cartridges, shells, alsoKnownAs } from '~/components/cartridge-data'
+import { calibreLabel } from '~/components/calibres'
 // import '@nuxt/vue-app'
 import { Component, Vue, Watch } from 'vue-property-decorator'
-import { getCountry } from '~/helpers'
 // import '~/types'
 
 declare const BASE_API_URL: string
@@ -41,138 +62,59 @@ declare const DOMAIN: string
 declare const BASE_URL: string
 declare const NITRO_PRESET: string
 
-async function getShit(
-  axios,
-  {
-    itemType,
-    subType,
-    page = 1,
-    pageSize = 25,
-    brand = null,
-    province = null,
-    vendor = null,
-    query = null,
-    sortField = 'unitCost',
-    sortOrder = 'ASC',
-  }
-) {
-  function format(s) {
-    return s ? '"' + s + '"' : 'null'
-  }
-  const f = await axios.get(BASE_API_URL + 'graphql', {
-    params: {
-      query: `{
+const LISTING_FIELDS = 'name brand img price link unitCost count vendor provinces'
+
+function listingsQuery({
+  itemType,
+  subType,
+  page = 1,
+  pageSize = 25,
+  brand = null,
+  province = null,
+  vendor = null,
+  query = null,
+  sortField = 'unitCost',
+  sortOrder = 'ASC',
+}: any) {
+  // JSON strings are valid graphql strings, so quotes typed into the search box are safe
+  const text = (s) => (s ? JSON.stringify(s) : 'null')
+  return {
+    query: `{
 itemsFlatListings(
  page: ${page}
  itemType: ${itemType}
- subType: "${subType}"
- brand:${format(brand)}
- province:${format(province)}
- vendor:${format(vendor)}
- query:${format(query)}
+ subType: ${text(subType)}
+ brand:${text(brand)}
+ province:${text(province)}
+ vendor:${text(vendor)}
+ query:${text(query)}
  sortField:${sortField}
  sortOrder:${sortOrder}
 ) {
  pages
- items {
-  name
-  brand
-  img
-  price
-  link
-  unitCost
-  vendor
-  }
+ items { ${LISTING_FIELDS} }
  }
 }`,
-      opName: 'getItemsFlatListings',
-      variables: {
-        itemType,
-        subType,
-        page,
-        pageSize,
-        brand,
-        province,
-        vendor,
-        query,
-        sortField,
-        sortOrder,
-      },
-    },
-  })
-
-  const {
-    data: { itemsFlatListings, errors },
-  } = f.data
-
-  return itemsFlatListings
+    opName: 'getItemsFlatListings',
+    variables: { itemType, subType, page, pageSize, brand, province, vendor, query, sortField, sortOrder },
+  }
 }
 
-async function getShitFetch(
-  fetch,
-  {
-    itemType,
-    subType,
-    page = 1,
-    pageSize = 25,
-    brand = null,
-    province = null,
-    vendor = null,
-    query = null,
-    sortField = 'unitCost',
-    sortOrder = 'ASC',
-  }
-) {
-  function format(s) {
-    return s ? '"' + s + '"' : 'null'
-  }
+const VENDORS_QUERY = { query: '{vendors{name}}', opName: 'vendors', variables: {} }
+
+function runWithAxios($axios, params) {
+  return $axios.get(BASE_API_URL + 'graphql', { params }).then((f) => f.data.data)
+}
+
+// cloudflare workers have no axios adapter
+function runWithFetch({ query, opName, variables }) {
   const url = new URL(BASE_API_URL + 'graphql')
-  url.searchParams.set(
-    'query',
-    `{
-itemsFlatListings(
- page: ${page}
- itemType: ${itemType}
- subType: "${subType}"
- brand:${format(brand)}
- province:${format(province)}
- vendor:${format(vendor)}
- query:${format(query)}
- sortField:${sortField}
- sortOrder:${sortOrder}
-) {
- pages
- items {
-  name
-  brand
-  img
-  price
-  link
-  unitCost
-  vendor
-  }
- }
-}`
-  )
-  url.searchParams.set('opName', 'getItemsFlatListings')
-  url.searchParams.set(
-    'variables',
-    JSON.stringify({
-      itemType,
-      subType,
-      page,
-      pageSize,
-      brand,
-      province,
-      vendor,
-      query,
-      sortField,
-      sortOrder,
-    })
-  )
+  url.searchParams.set('query', query)
+  url.searchParams.set('opName', opName)
+  url.searchParams.set('variables', JSON.stringify(variables))
   return fetch(url.toString(), { method: 'GET' })
-    .then(f => f.json())
-    .then(f => f.data.itemsFlatListings)
+    .then((f) => f.json())
+    .then((f) => f.data)
 }
 
 @Component({
@@ -190,48 +132,14 @@ itemsFlatListings(
     ...rest
   }) {
     try {
-      if (NITRO_PRESET === 'cloudflare') {
-        // todo - use fetch instead ? use nuxt3 thing fetch
-        const url = new URL(BASE_API_URL + `graphql`)
-        url.searchParams.set('query', '{vendors{name}}')
-        url.searchParams.set('opName', 'vendors')
-        const [itemsFlatListings, vendors] = await Promise.all([
-          getShitFetch(fetch, {
-            itemType,
-            subType,
-          }),
-
-          fetch(url.toString(), {
-            method: 'GET',
-          })
-            .then(f => f.json())
-            .then(f => f.data.vendors),
-        ])
-        return {
-          vendors,
-          itemsFlatListings,
-        }
-      } else {
-        const [itemsFlatListings, vendors] = await Promise.all([
-          getShit($axios, {
-            itemType,
-            subType,
-          }),
-          // lazy, this should be cached...
-          $axios
-            .get(BASE_API_URL + 'graphql', {
-              params: {
-                query: '{vendors{name}}',
-                opName: 'vendors',
-              },
-            })
-            .then(f => f.data.data.vendors),
-        ])
-
-        return {
-          vendors,
-          itemsFlatListings,
-        }
+      const run = (params) => (NITRO_PRESET === 'cloudflare' ? runWithFetch(params) : runWithAxios($axios, params))
+      const [{ itemsFlatListings }, { vendors }] = await Promise.all([
+        run(listingsQuery({ itemType, subType })),
+        run(VENDORS_QUERY), // lazy, this should be cached...
+      ])
+      return {
+        vendors,
+        itemsFlatListings,
       }
     } catch (e) {
       console.error('asyncData ERROR', e, e.config)
@@ -264,6 +172,8 @@ itemsFlatListings(
   components: {
     FlatList,
     Sponsorship,
+    Cartridge,
+    TypeMark,
   },
   head() {
     const that: any = this
@@ -284,7 +194,7 @@ itemsFlatListings(
     const area = that.area
     const subType = that.subType
     return {
-      title: this.$t('subType.title', { area, subType }) + ` | ${DOMAIN}`,
+      title: `${that.title} | ${DOMAIN}`,
       meta: [
         {
           hid: 'description',
@@ -299,6 +209,7 @@ itemsFlatListings(
 export default class ListingPage extends Vue {
   error = null
   itemsFlatListings = null
+  firstListings = null
   loading = false
   page = 1
   province: string = null
@@ -310,7 +221,7 @@ export default class ListingPage extends Vue {
   brand: string = null
 
   get area() {
-    return this.province || getCountry()
+    return this.province ? this.$t('provinces.' + this.province) : getCountry()
   }
   get isAmmoType() {
     return AMMO_TYPES.includes(this.itemType as string)
@@ -323,24 +234,85 @@ export default class ListingPage extends Vue {
     return this.$route.params.itemType
   }
 
-  @Watch('page')
-  @Watch('province')
-  @Watch('pageSize')
-  @Watch('vendor')
-  @Watch('query')
-  @Watch('sortOrder')
-  @Watch('sortField')
-  @Watch('brand')
-  async onQueryChange(value, ...ass) {
+  get title() {
+    if (this.subType === 'UNKNOWN') {
+      return this.$t('itemTypes.unknown')
+    }
+    return this.$t(this.province ? 'subType.titleProvince' : 'subType.title', {
+      area: this.area,
+      subType: this.isAmmoType ? calibreLabel(this.subType) : this.$t('default.' + this.subType),
+    })
+  }
+  get aka() {
+    return alsoKnownAs[this.subType]
+  }
+  /** cheapest believable cost per round in the first batch of listings */
+  get lowest() {
+    const { items } = this.firstListings || { items: [] }
+    const cheapest = flagDoubtful(items, this.isAmmoType).find((i) => i.unitCost && !i.doubt)
+    return cheapest && this.isAmmoType && this.subType !== 'UNKNOWN'
+      ? formatUnitCost(cheapest.unitCost, this.$i18n.locale)
+      : null
+  }
+  get figure() {
+    const mm = (value) => value.toLocaleString(`${this.$i18n.locale}-CA`) + '\u00a0mm'
+    const cartridge = cartridges[this.subType]
+    const shell = shells[this.subType]
+    if (!cartridge && !shell) {
+      return null
+    }
+    const length = cartridge ? cartridge.mm[6] : shell.mm[3]
+    return {
+      scale: `min(6.4px, ${(82 / length).toFixed(3)}vw, ${(440 / length).toFixed(2)}px)`,
+      caption: cartridge
+        ? this.$t('subType.dimensions', {
+            bullet: mm(cartridge.mm[0]),
+            case: mm(cartridge.mm[5]),
+            length: mm(length),
+          })
+        : this.$t('subType.shell', { length: shell.shell }),
+    }
+  }
+
+  created() {
+    this.firstListings = this.itemsFlatListings
+  }
+
+  /** everything the listing request depends on, so changing two at once is still one request */
+  get request() {
+    const { page, province, pageSize, vendor, query, sortOrder, sortField, brand } = this
+    return JSON.stringify({ page, province, pageSize, vendor, query, sortOrder, sortField, brand })
+  }
+  // a new filter starts again from the first page
+  get filters() {
+    return JSON.stringify([this.province, this.vendor, this.query, this.brand])
+  }
+  @Watch('filters')
+  onFiltersChange() {
+    this.page = 1
+  }
+
+  @Watch('request')
+  async load() {
+    const { request } = this
     this.$nuxt.$loading.start()
     try {
+      this.error = null
       this.loading = true
-      this.itemsFlatListings = await getShit(this.$axios, this)
-      if (this.page > this.itemsFlatListings.pages) {
-        this.page = this.itemsFlatListings.pages || 1
+      const { itemsFlatListings } = await runWithAxios(this.$axios, listingsQuery(this))
+      if (request !== this.request) {
+        return // a newer request is already on its way
+      }
+      this.itemsFlatListings = itemsFlatListings
+      this.firstListings = this.firstListings || itemsFlatListings
+      if (this.page > itemsFlatListings.pages) {
+        this.page = itemsFlatListings.pages || 1
       }
     } catch (e) {
-      console.error('onQueryChange ERROR', e)
+      console.error('load listings ERROR', e)
+      if (request !== this.request) {
+        return
+      }
       this.error = e
     }
     this.loading = false
@@ -349,10 +321,50 @@ export default class ListingPage extends Vue {
 }
 </script>
 
-<style scoped>
-.center {
-  display: block;
-  margin-right: auto;
-  margin-left: auto;
+<style>
+.listing-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 26px 48px;
+}
+.listing-head > div {
+  flex: 1 1 420px;
+}
+.listing-head .back {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--on-field-soft);
+  font-weight: 600;
+  text-decoration: none;
+}
+.listing-head .back:hover {
+  color: var(--on-field);
+  text-decoration: underline;
+}
+.listing-head h1 {
+  font-size: clamp(2rem, 4.2vw, 3rem);
+}
+.listing-head .lede strong {
+  color: var(--on-field);
+  font-size: 1.35em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.listing-head figure {
+  margin: 0;
+}
+.listing-head figcaption {
+  margin-top: 14px;
+  color: var(--on-field-soft);
+  font-size: 0.94rem;
+}
+.listing-error {
+  padding-top: 48px;
+}
+.listing-error p {
+  margin: 10px 0 20px;
+  color: var(--soft);
 }
 </style>

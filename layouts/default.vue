@@ -1,110 +1,55 @@
 <template>
-  <div class="main" v-bind:class="{ ca: isCA, us: isUS }">
-    <a
-      class="fork-me-hard-dady"
-      href="https://github.com/ammobindotca"
-      target="_blank"
-      rel="noopener"
-    >
-      <img
-        style="position: absolute; top: 0; right: 0; border: 0"
-        src="~/assets/fork.png"
-        alt="Fork me on GitHub"
-        title="Fork me on GitHub"
-      />
-    </a>
-    <div class="pure-menu pure-menu-horizontal pure-menu-scrollable light-grey">
-      <ul class="pure-menu-list">
-        <li
-          class="pure-menu-item"
-          :class="{ 'pure-menu-selected': currentPage === '/' }"
-        >
-          <nuxt-link class="pure-menu-link" :to="path('/')">
-            {{ DOMAIN }}
-          </nuxt-link>
-        </li>
-        <li
-          :class="{ 'pure-menu-selected': currentPage === '/centerfire' }"
-          class="pure-menu-item"
-        >
-          <nuxt-link class="pure-menu-link" :to="path('/centerfire')">{{
-            $t('default.centerfire')
-          }}</nuxt-link>
-        </li>
-        <li
-          class="pure-menu-item"
-          :class="{ 'pure-menu-selected': currentPage === '/shotgun' }"
-        >
-          <nuxt-link class="pure-menu-link" :to="path('/shotgun')">{{
-            $t('default.shotgun')
-          }}</nuxt-link>
-        </li>
-        <li
-          class="pure-menu-item"
-          :class="{ 'pure-menu-selected': currentPage === '/rimfire' }"
-        >
-          <nuxt-link class="pure-menu-link" :to="path('/rimfire')">{{
-            $t('default.rimfire')
-          }}</nuxt-link>
-        </li>
-        <li
-          class="pure-menu-item"
-          :class="{ 'pure-menu-selected': currentPage === '/reloading' }"
-          v-if="REGION === 'CA'"
-        >
-          <nuxt-link class="pure-menu-link" :to="path('/reloading')"
-            >{{ $t('default.reloading') }} (BETA)</nuxt-link
-          >
-        </li>
-        <li
-          class="pure-menu-item"
-          :class="{ 'pure-menu-selected': currentPage === '/about' }"
-        >
-          <nuxt-link class="pure-menu-link" :to="path('/about')">{{
-            $t('default.about')
-          }}</nuxt-link>
-        </li>
-        <li class="pure-menu-item" v-if="REGION === 'CA'">
-          <nuxt-link
-            v-if="$i18n.locale === 'en'"
-            class="pure-menu-link"
-            :to="
-              $route.fullPath === '/'
-                ? '/fr'
-                : $route.fullPath.replace('/en', '/fr')
-            "
-            active-class="none"
-            exact
-            >{{ $t('links.french') }}</nuxt-link
-          >
-          <nuxt-link
-            v-else
-            class="pure-menu-link"
-            :to="$route.fullPath.replace('/fr', '/en')"
-            active-class="none"
-            exact
-            >{{ $t('links.english') }}</nuxt-link
-          >
+  <div class="main" :class="{ ca: isCA, us: isUS }">
+    <paint-defs />
+    <a class="skip" href="#content">{{ $t('default.skip') }}</a>
+
+    <header class="site-head field band">
+      <nuxt-link class="brand" :to="path('/')">
+        <leaf v-if="isCA" />
+        <img v-else :src="require(`~/assets/logo-medium-${REGION}.png`)" alt="" width="30" height="30" />
+        {{ DOMAIN }}
+      </nuxt-link>
+      <nav :aria-label="$t('default.menu')">
+        <nuxt-link v-for="link in menu" :key="link.to" :to="path(link.to)">
+          {{ link.label }}<small v-if="link.beta">beta</small>
+        </nuxt-link>
+      </nav>
+      <nuxt-link v-if="isCA" class="lang" :to="otherLanguage" :lang="isFrench ? 'en' : 'fr'" active-class="none" exact>
+        {{ isFrench ? 'English' : 'Français' }}
+      </nuxt-link>
+    </header>
+
+    <main id="content">
+      <nuxt />
+    </main>
+
+    <footer class="site-foot band">
+      <div>
+        <p class="foot-brand">{{ DOMAIN }}</p>
+        <p>{{ $t('about.main3') }}</p>
+        <p>© {{ new Date().getFullYear() }}</p>
+      </div>
+      <ul>
+        <li v-for="link in menu" :key="link.to">
+          <nuxt-link :to="path(link.to)">{{ link.label }}</nuxt-link>
         </li>
       </ul>
-    </div>
-    <nuxt />
-    <footer class="footer">
-      {{ DOMAIN }} {{ new Date().getFullYear() }} <a :href="mail">Contact</a
-      ><span />
-      
-      <div>
-        <a href="https://github.com/ammobindotca" target="_blank" rel="noopener"
-          >github</a
-        >
-        |
-        <a
-          href="https://stats.uptimerobot.com/XQOLXC1p2"
-          target="_blank"
-          rel="noopener"
-          >status</a
-        >
-      </div>
+      <ul>
+        <li>
+          <a :href="mail">{{ $t('default.contact') }}</a>
+        </li>
+        <li>
+          <nuxt-link :to="path('/sponsorship')">{{ $t('sponsorship.title') }}</nuxt-link>
+        </li>
+        <li>
+          <a href="https://github.com/ammobindotca" target="_blank" rel="noopener">{{ $t('default.source') }}</a>
+        </li>
+        <li>
+          <a href="https://stats.uptimerobot.com/XQOLXC1p2" target="_blank" rel="noopener">{{
+            $t('default.status')
+          }}</a>
+        </li>
+      </ul>
     </footer>
   </div>
 </template>
@@ -114,11 +59,15 @@ import '@nuxtjs/axios'
 
 import { Component, Vue } from 'vue-property-decorator'
 import { getCountry } from '~/helpers'
+import { CONTACT_EMAIL } from '~/components/constants'
+import Leaf from '~/components/leaf.vue'
+import PaintDefs from '~/components/paint-defs.vue'
 // declare const BASE_URL: string
 // declare const DOMAIN: string
 // declare const REGION: string
 
 @Component({
+  components: { Leaf, PaintDefs },
   head() {
     return {
       title: DOMAIN,
@@ -140,9 +89,7 @@ import { getCountry } from '~/helpers'
             '@type': 'Person',
             name: DOMAIN,
             url: BASE_URL,
-            sameAs: [
-              'https://github.com/ammobindotca'
-            ],
+            sameAs: ['https://github.com/ammobindotca'],
           }),
           type: 'application/ld+json',
         },
@@ -156,11 +103,27 @@ export default class Layout extends Vue {
   REGION = REGION
   isCA = REGION === 'CA'
   isUS = REGION === 'US'
-  get currentPage() {
-    return this.$route.path
-  }
+  mail = 'mailto:' + CONTACT_EMAIL // this probably will do nothing to stop bots...
 
-  mail = 'mailto:' + 'TODO' // this probably will do nothing to stop bots...
+  get menu() {
+    return [
+      { to: '/centerfire', label: this.$t('default.centerfire') },
+      { to: '/shotgun', label: this.$t('default.shotgun') },
+      { to: '/rimfire', label: this.$t('default.rimfire') },
+      ...(this.isCA ? [{ to: '/reloading', label: this.$t('default.reloading'), beta: true }] : []),
+      { to: '/about', label: this.$t('default.about') },
+    ]
+  }
+  get isFrench() {
+    return this.$i18n.locale === 'fr'
+  }
+  get otherLanguage() {
+    const { fullPath } = this.$route
+    if (this.isFrench) {
+      return fullPath.replace('/fr', '/en')
+    }
+    return fullPath === '/' ? '/fr' : fullPath.replace('/en', '/fr')
+  }
 
   path(url) {
     return '/' + this.$i18n.locale + url
@@ -169,30 +132,142 @@ export default class Layout extends Vue {
 </script>
 
 <style>
-.footer {
-  text-align: center;
-  margin-top: 100px;
+.main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.main > main {
+  flex: 1;
+}
+.skip {
+  position: absolute;
+  z-index: 10;
+  top: -80px;
+  left: 12px;
+  padding: 12px 16px 8px;
+  border-radius: 0 0 6px 6px;
+  background: var(--blaze);
+  color: var(--on-blaze);
+}
+.skip:focus {
+  top: 0;
 }
 
-.pure-menu-link {
-  color: #4f4f4f;
+.site-head {
+  display: flex;
+  align-items: center;
+  gap: 8px 30px;
+  min-height: 68px;
+  border-bottom: 1px solid var(--field-line);
 }
-
-.light-grey {
-  background-color: #f1f1f1;
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-decoration: none;
 }
-/* hide fork me link on mobile*/
-
-@media screen and (max-width: 35.5em) {
-  .fork-me-hard-dady {
+.brand .leaf {
+  width: 30px;
+  height: 30px;
+  margin-top: -5px;
+  color: var(--leaf);
+}
+.site-head nav {
+  display: flex;
+  gap: 24px;
+  margin-right: auto;
+}
+.site-head nav a,
+.lang {
+  display: inline-flex;
+  align-items: center;
+  height: 68px;
+  padding-top: 4px;
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+  color: var(--on-field-soft);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-head nav a:hover,
+.lang:hover {
+  color: var(--on-field);
+}
+.site-head nav a.nuxt-link-active {
+  border-bottom-color: var(--brass);
+  color: var(--on-field);
+}
+.site-head nav small {
+  margin-left: 6px;
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+@media (max-width: 860px) {
+  .site-head {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding-top: 8px;
+  }
+  .lang {
+    height: 44px;
+  }
+  .site-head nav {
+    order: 3;
+    width: calc(100% + 2 * var(--gutter));
+    margin: 0 calc(-1 * var(--gutter));
+    padding: 0 var(--gutter);
+    gap: 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .site-head nav::-webkit-scrollbar {
     display: none;
+  }
+  .site-head nav a {
+    height: 46px;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  body {
-    background: hsl(0, 0%, 14%);
-    color: #e7f6e8;
+.site-foot {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr;
+  gap: 28px 40px;
+  margin-top: clamp(56px, 8vw, 100px);
+  padding-top: 44px;
+  padding-bottom: 48px;
+  background: var(--field-deep);
+  color: var(--on-field-soft);
+}
+.site-foot p {
+  max-width: 40ch;
+  margin-bottom: 10px;
+}
+.site-foot .foot-brand {
+  color: var(--on-field);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+.site-foot a {
+  display: inline-block;
+  padding: 6px 0;
+  color: var(--on-field);
+  text-decoration: none;
+}
+.site-foot a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 640px) {
+  .site-foot {
+    grid-template-columns: 1fr 1fr;
+  }
+  .site-foot > div {
+    grid-column: 1 / -1;
   }
 }
 </style>

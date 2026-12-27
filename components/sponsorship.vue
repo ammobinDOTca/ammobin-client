@@ -1,36 +1,23 @@
 <template>
-  <a v-if="!linkToSponsorPage" :href="href" class="center" rel="sponsored" target="_blank" v-on:click="trackClick">
-    <img
-      :class="{
-        'pure-u-1': true,
-        sponsor: !homePage,
-        homePageSponsor: homePage,
-      }"
-      :src="img"
-      crossorigin="anonymous"
-      alt="sponsored ad"
-      decoding="async"
-      loading="lazy"
-      :height="homePage ? 600 : 60"
-    />
+  <a v-if="img" :href="href" class="sponsor" rel="sponsored" target="_blank" @click="trackClick">
+    <img :src="img" crossorigin="anonymous" alt="sponsored ad" decoding="async" width="468" height="60" />
   </a>
 
-  <nuxt-link v-else class="center" :to="href">
-    <img class="pure-u-1" :src="img" alt="sponsored ad" decoding="async" loading="lazy" height="60" />
-  </nuxt-link>
+  <!-- nobody has booked this spot: say so quietly instead of showing a grey box -->
+  <p v-else class="sponsor-open">
+    {{ $t('sponsorship.open') }} <nuxt-link :to="href">{{ $t('sponsorship.openLink') }}</nuxt-link>
+  </p>
 </template>
 
 <script lang="ts">
-import { Vue, Component, Prop, Watch } from 'vue-property-decorator'
+import { Vue, Component, Prop } from 'vue-property-decorator'
 import { getConfig } from '~/ads'
 import axios from 'axios'
 
-declare const DOMAIN: string
 declare const BASE_API_URL: string
 
 @Component({})
 export default class ItemsTable extends Vue {
-  @Prop() homePage: boolean
   @Prop() mobile: boolean
 
   config = getConfig(this.$route.name, this.$route.params, this.$props.mobile)
@@ -41,9 +28,6 @@ export default class ItemsTable extends Vue {
 
   get img() {
     return this.config.img
-  }
-  get linkToSponsorPage() {
-    return this.config.href.startsWith(DOMAIN)
   }
 
   trackClick() {
@@ -68,12 +52,19 @@ export default class ItemsTable extends Vue {
 
 <style>
 .sponsor {
-  max-height: 60px;
-  max-width: 468px;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 24px auto 0;
 }
-
-.homePageSponsor {
-  max-height: 600px;
-  max-width: 120px;
+.sponsor img {
+  display: block;
+  height: auto;
+  border-radius: 6px;
+}
+.sponsor-open {
+  margin-top: 22px;
+  color: var(--soft);
+  font-size: 0.94rem;
 }
 </style>

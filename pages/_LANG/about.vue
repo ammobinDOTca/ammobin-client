@@ -1,100 +1,79 @@
 <template>
-  <div class="container">
-    <img :src="require(`~/assets/logo-medium-${REGION}.png`)" class="pure-img img" alt="ammobin logo" />
-    <h1>{{ $t('default.about') }}</h1>
-    <div>
-      <a href="/">{{ DOMAIN }}</a>
-      {{ $t('about.main1', { nationality }) }}
-    </div>
-    <div>{{ $t('about.main2') }}</div>
-    <div>{{ $t('about.main3') }}</div>
-
-    <hr />
-
-    <h2>{{ $t('about.contactInfo') }}</h2>
-    <div>
-      {{ $t('about.contactQuestions1') }}
-      <div>{{ $t('about.contactQuestion2') }}</div>
-      <div>{{ $t('about.contactQuestion3') }}</div>
-      <div>{{ $t('about.contactQuestion4') }}</div>
-
-      <div style="margin-top: 10px">
-        {{ $t('about.submitIssue') }}
-        <a href="https://github.com/ammobinDOTca" target="_blank" rel="noopener">https://github.com/ammobindotca</a>
-      </div>
-      <div>
-        {{ $t('about.sendEmail') }}
-        <a :href="mail">{{ email }}</a>(<a href="/pub_key.asc">PGP key</a>)
-      </div>
+  <div>
+    <div class="field band page-head">
+      <h1>{{ $t('about.heading', { domain: DOMAIN }) }}</h1>
+      <p class="lede">{{ DOMAIN }} {{ $t('about.main1', { nationality }) }} {{ $t('about.main2') }}</p>
     </div>
 
-    <hr />
+    <div class="band about">
+      <section>
+        <h2>{{ $t('about.contactInfo') }}</h2>
+        <div>
+          <ul>
+            <li>{{ $t('about.contactQuestions1') }}</li>
+            <li>{{ $t('about.contactQuestion2') }}</li>
+            <li>{{ $t('about.contactQuestion3') }}</li>
+            <li>{{ $t('about.contactQuestion4') }}</li>
+          </ul>
+          <p>
+            {{ $t('about.submitIssue') }}
+            <a href="https://github.com/ammobinDOTca" target="_blank" rel="noopener">github.com/ammobindotca</a>
+            {{ $t('about.sendEmail') }} <a :href="mail">{{ email }}</a> (<a href="/pub_key.asc">{{ $t('about.pgp') }}</a
+            >).
+          </p>
+        </div>
+      </section>
 
-    <h2>{{ $t('about.disclaimerTitle') }}</h2>
-    <p>{{ $t('about.disclaimer', { domain: DOMAIN }) }}</p>
+      <section>
+        <h2>{{ $t('about.disclaimerTitle') }}</h2>
+        <p>{{ $t('about.disclaimer', { domain: DOMAIN }) }}</p>
+      </section>
 
-    <hr />
+      <section id="unit-costs">
+        <h2>{{ $t('about.incorrectCountTitle') }}</h2>
+        <div>
+          <p>{{ $t('about.incorrectCountText') }}</p>
+          <p>{{ $t('about.incorrectCountFlag') }}</p>
+        </div>
+      </section>
 
-    <h2>{{ $t('about.incorrectCountTitle') }}</h2>
-    <p>{{ $t('about.incorrectCountText') }}</p>
-
-    <hr />
-    <h2>{{ $t('about.adsTitle', { domain: DOMAIN }) }}</h2>
-    <p>
-      <nuxt-link :to="`/${this.$i18n.locale}/sponsorship`">see here</nuxt-link>
-    </p>
-
-    <hr />
-
-    <h2 id="supportedRetailers">{{ $t('about.supportedRetailers') }}</h2>
-    <div class="pure-g" v-if="vendors">
-      <div v-for="row in randomVendors" :key="row.link" class="pure-u-1 pure-u-md-1-3 m-t-2 m-r-2">
-        <a :href="'https://' + row.link" target="_blank" rel="noopener">
-          <img
-            :src="row.logo"
-            class="pure-img img"
-            :class="{ 'grey-background': row.background }"
-            :alt="row.name"
-            :title="row.name"
-          />
-        </a>
-      </div>
-      <div class="pure-u-1 pure-u-md-1-3 m-t-2">
-        <h4>{{ $t('about.moreRetailers') }}</h4>
-      </div>
+      <section>
+        <h2>{{ $t('about.adsTitle', { domain: DOMAIN }) }}</h2>
+        <p>
+          <nuxt-link :to="`/${$i18n.locale}/sponsorship`">{{ $t('about.adsLink') }}</nuxt-link>
+        </p>
+      </section>
     </div>
-    <hr />
+
+    <section id="supportedRetailers" class="band retailers">
+      <h2>{{ $t('about.supportedRetailers') }}</h2>
+      <div v-for="region in regions" :key="region.code">
+        <h3>{{ $t('provinces.' + region.code) }}</h3>
+        <ul>
+          <li v-for="row in region.vendors" :key="row.link">
+            <a :href="`https://${row.link}?utm_source=${DOMAIN}`" target="_blank" rel="noopener">
+              <span class="logo" :class="{ dark: row.background }">
+                <img :src="row.logo" alt="" loading="lazy" decoding="async" />
+              </span>
+              {{ row.name }}
+            </a>
+          </li>
+        </ul>
+      </div>
+      <p class="more">{{ $t('about.moreRetailers') }}</p>
+    </section>
   </div>
 </template>
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator'
-import { getCountry, getNationality } from '~/helpers'
+import { getNationality, groupByProvince } from '~/helpers'
+import { CONTACT_EMAIL } from '~/components/constants'
 import '~/types'
 // declare const DOMAIN: string
 // declare const REGION: string
 // declare const BASE_API_URL: string
 
-function shuffle(input: any[]): any[] {
-  const array = [...input]
-
-  let currentIndex = array.length
-  let temporaryValue
-  let randomIndex
-  // // While there remain elements to shuffle...
-  while (currentIndex !== 0) {
-    // Pick a remaining element...
-    randomIndex = Math.floor(Math.random() * currentIndex)
-    currentIndex -= 1
-
-    // And swap it with the current element.
-    temporaryValue = array[currentIndex]
-    array[currentIndex] = array[randomIndex]
-    array[randomIndex] = temporaryValue
-  }
-
-  return array
-}
 @Component({
   head() {
     return {
@@ -112,7 +91,7 @@ function shuffle(input: any[]): any[] {
     try {
       const f = await $axios.get(BASE_API_URL + 'graphql', {
         params: {
-          query: `{vendors{ name logo link background }}`,
+          query: `{vendors{ name logo link background provinces }}`,
           opName: 'vendors',
         },
       })
@@ -130,33 +109,89 @@ function shuffle(input: any[]): any[] {
   },
 })
 export default class AboutPage extends Vue {
-  vendors!: string[]
+  vendors!: { name: string; logo: string; link: string; background: boolean; provinces: string[] }[]
   DOMAIN = DOMAIN
-  private REGION = REGION
 
-  country = getCountry()
   nationality = getNationality()
-  email = 'contact' + '@' + 'ammobin.ca'
-  mail = 'mailto:' + 'contact' + '@' + 'ammobin.ca' // this probably will do nothing to stop bots...
-  get randomVendors() {
-    return shuffle(this.vendors || []).map(v => {
-      v.link += '?utm_source=' + DOMAIN
-      return v
-    })
+  email = CONTACT_EMAIL
+  mail = 'mailto:' + CONTACT_EMAIL // this probably will do nothing to stop bots...
+  get regions() {
+    return groupByProvince(this.vendors || [])
   }
 }
 </script>
+
 <style>
-.img {
+.about section {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) 2fr;
+  gap: 12px 48px;
+  padding: 40px 0 36px;
+  border-bottom: 1px solid var(--rule);
+}
+.about h2 {
+  font-size: 1.5rem;
+}
+.about p,
+.about ul {
+  max-width: 68ch;
+}
+.about ul + p,
+.about p + p {
+  margin-top: 14px;
+}
+.retailers {
+  padding-top: 44px;
+}
+.retailers h3 {
+  margin-top: 34px;
+}
+.retailers ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 22px 18px;
+  margin-top: 14px;
+}
+.retailers li a {
   display: block;
-  margin: auto;
-  max-height: 88px;
-  max-width: 90%;
+  color: inherit;
+  line-height: 1.3;
+  text-decoration: none;
 }
-.m-t-2 {
-  margin-top: 25px;
+.retailers li a:hover {
+  text-decoration: underline;
 }
-.grey-background {
-  background-color: darkgrey;
+.retailers .logo {
+  display: grid;
+  place-items: center;
+  height: 92px;
+  margin-bottom: 9px;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: #fff;
+}
+.retailers .logo.dark {
+  background: #4a5550;
+}
+.retailers li a:hover .logo {
+  border-color: var(--link);
+}
+.retailers .logo img {
+  max-height: 66px;
+  object-fit: contain;
+}
+.retailers .more {
+  margin-top: 28px;
+  color: var(--soft);
+}
+@media (max-width: 760px) {
+  .about section {
+    grid-template-columns: 1fr;
+    padding: 30px 0 26px;
+  }
+  .retailers ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 </style>

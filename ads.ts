@@ -6,22 +6,14 @@ export function getConfig(
   page: string,
   params: { [k: string]: string },
   mobile: boolean
-): { href: string; img: string } {
-  const { LANG: locale, itemType, subType } = params
+): { href: string; img: string | null } {
+  const { LANG: locale = page === 'fr-home' ? 'fr' : 'en', itemType, subType } = params
 
   const INFO_LINK = `/${locale}/sponsorship`
 
   if (REGION != 'CA' || new Date() > new Date('09/01/2023')) {
-    if (page === 'LANG' || page === 'index')
-      return {
-        img: require('~/assets/TEST_SIDE.png'),
-        href: INFO_LINK,
-      }
-    else
-      return {
-        img: require('~/assets/TEST_TOP.png'),
-        href: INFO_LINK,
-      }
+    // no image = the spot is open, <sponsorship> shows a link to INFO_LINK instead
+    return { img: null, href: INFO_LINK }
   }
 
   // always serve these french ones
@@ -157,11 +149,7 @@ export function getConfig(
   }
 
   // default fallback to info link to sponsor program
-  if (page === 'LANG' || page === 'index')
-    return {
-      img: require('~/assets/TEST_SIDE.png'),
-      href: INFO_LINK,
-    }
+  if (page === 'LANG' || page === 'index') return { img: null, href: INFO_LINK }
   // return {
   //   img: require('~/assets/TEST_TOP.png'),
   //   href: INFO_LINK,

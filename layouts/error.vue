@@ -1,20 +1,16 @@
 <template>
   <div>
-    <div class="container">
-      <h1 v-if="error.statusCode === 404">HTTP 404: Page not found</h1>
-      <h1 v-else-if="error.statusCode > 0">HTTP {{ error.statusCode }}</h1>
-      <h1 v-else>Unknown Error</h1>
-      <h4><nuxt-link to="/">Go to Home page (and try again?)</nuxt-link></h4>
-      <br />
-      <div>
-        feel free to complain to
-        <a :href="mailto">TODO</a>
-        about this error.
-        <br />please include the time + which browser + which page + error displayed below in your email
-      </div>
-      <code>
-        <pre>{{ error.message }}</pre>
-      </code>
+    <div class="field band page-head">
+      <h1>{{ error.statusCode === 404 ? $t('error.notFound') : $t('error.title') }}</h1>
+      <p class="lede">{{ error.statusCode === 404 ? $t('error.notFoundText') : $t('error.text') }}</p>
+    </div>
+    <div class="band error-body">
+      <nuxt-link class="button" :to="`/${$i18n.locale}/`">{{ $t('error.home') }}</nuxt-link>
+      <a class="button" :href="mailto">{{ $t('error.report') }}</a>
+      <details v-if="error.message">
+        <summary>{{ $t('error.details') }}</summary>
+        <pre>{{ error.statusCode }} {{ error.message }}</pre>
+      </details>
     </div>
   </div>
 </template>
@@ -22,6 +18,7 @@
 <script lang="ts">
 import { Vue, Component, Prop, Watch } from 'vue-property-decorator'
 import axios from 'axios'
+import { CONTACT_EMAIL } from '~/components/constants'
 
 declare const BASE_API_URL: string
 
@@ -61,7 +58,28 @@ export default class ErrorPage extends Vue {
       error=${this.error.statusCode}
       ${this.error.message}`
     )
-    return `mailto:TODO?subject=${subject}&body=${body}`
+    return `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`
   }
 }
 </script>
+
+<style>
+.error-body {
+  padding-top: 32px;
+}
+.error-body .button {
+  margin: 0 8px 8px 0;
+}
+.error-body details {
+  margin-top: 20px;
+  color: var(--soft);
+}
+.error-body summary {
+  cursor: pointer;
+}
+.error-body pre {
+  overflow-x: auto;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+}
+</style>
