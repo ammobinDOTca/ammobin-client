@@ -33,6 +33,9 @@
   --on-blaze: #241002;
   --warn: #a83c00;
   --best: #fff1e6;
+  --dot: #3f7f66;
+  --land: #d3e0d7;
+  --land-on: #a9c8b6;
 
   --gutter: max(5vw, 18px);
   --content: 1200px;
@@ -48,6 +51,9 @@
     --link: #74d3a8;
     --warn: #ff9a5c;
     --best: #24190f;
+    --dot: #5fa587;
+    --land: #22352c;
+    --land-on: #35594a;
   }
 }
 /* ammobin for the US keeps its blue */

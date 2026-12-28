@@ -14,6 +14,7 @@
           {{ link.label }}<small v-if="link.beta">beta</small>
         </nuxt-link>
       </nav>
+      <quick-search />
       <nuxt-link v-if="isCA" class="lang" :to="otherLanguage" :lang="isFrench ? 'en' : 'fr'" active-class="none" exact>
         {{ isFrench ? 'English' : 'Français' }}
       </nuxt-link>
@@ -62,12 +63,13 @@ import { getCountry } from '~/helpers'
 import { CONTACT_EMAIL } from '~/components/constants'
 import Leaf from '~/components/leaf.vue'
 import PaintDefs from '~/components/paint-defs.vue'
+import QuickSearch from '~/components/quick-search.vue'
 // declare const BASE_URL: string
 // declare const DOMAIN: string
 // declare const REGION: string
 
 @Component({
-  components: { Leaf, PaintDefs },
+  components: { Leaf, PaintDefs, QuickSearch },
   head() {
     return {
       title: DOMAIN,
@@ -111,6 +113,7 @@ export default class Layout extends Vue {
       { to: '/shotgun', label: this.$t('default.shotgun') },
       { to: '/rimfire', label: this.$t('default.rimfire') },
       ...(this.isCA ? [{ to: '/reloading', label: this.$t('default.reloading'), beta: true }] : []),
+      { to: '/compare', label: this.$t('compare.nav') },
       { to: '/about', label: this.$t('default.about') },
     ]
   }
@@ -157,13 +160,14 @@ export default class Layout extends Vue {
 .site-head {
   display: flex;
   align-items: center;
-  gap: 8px 30px;
+  gap: 8px 26px;
   min-height: 68px;
   border-bottom: 1px solid var(--field-line);
 }
 .brand {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 9px;
   font-size: 1.35rem;
   font-weight: 800;
@@ -211,8 +215,11 @@ export default class Layout extends Vue {
 @media (max-width: 860px) {
   .site-head {
     flex-wrap: wrap;
-    justify-content: space-between;
+    gap: 0 8px;
     padding-top: 8px;
+  }
+  .brand {
+    margin-right: auto;
   }
   .lang {
     height: 44px;

@@ -39,6 +39,8 @@
 
     <p v-if="!groups.length" class="band board-empty" role="status">{{ $t('home.findNothing', { text: filter }) }}</p>
 
+    <inside-round v-if="example" :names="example" :heading="$t('parts.' + itemType)" class="type-inside" />
+
     <p class="band board-foot">
       <nuxt-link :to="path('UNKNOWN')">{{ $t('itemTypes.unknown') }}</nuxt-link>
       {{ $t('itemTypes.unknownText') }}
@@ -50,6 +52,7 @@
 import Sponsorship from '~/components/sponsorship.vue'
 import Cartridge from '~/components/cartridge.vue'
 import TypeMark from '~/components/type-mark.vue'
+import InsideRound from '~/components/inside-round.vue'
 
 import { getUrl } from '~/helpers'
 import { ITEM_TYPES, AMMO_TYPES } from '~/components/constants'
@@ -104,11 +107,20 @@ declare const DOMAIN: string
     Sponsorship,
     Cartridge,
     TypeMark,
+    InsideRound,
   },
 })
 export default class ListingPage extends Vue {
   filter = ''
 
+  /** rounds to take apart under the board */
+  get example() {
+    return {
+      centerfire: ['6.5MM CREEDMOOR', '.45 ACP', '5.56 NATO'],
+      rimfire: ['.22 LR', '.17 HMR'],
+      shotgun: ['12 GA', '20 GA', '.410 GA'],
+    }[this.itemType]
+  }
   get isAmmoType() {
     return AMMO_TYPES.includes(this.itemType as string)
   }
@@ -210,11 +222,8 @@ export default class ListingPage extends Vue {
   text-align: center;
   text-decoration: none;
 }
-.board .cartridge {
-  transition: transform 0.18s ease-out;
-}
-.board a:hover .cartridge {
-  transform: translateY(-6px);
+.board a:hover .nose {
+  transform: translateY(-7px);
 }
 .board .type-mark {
   margin-bottom: 14px;
@@ -239,6 +248,9 @@ export default class ListingPage extends Vue {
   color: var(--soft);
   font-size: 0.9rem;
   font-weight: 400;
+}
+.type-inside {
+  margin-top: 30px;
 }
 .board-empty {
   padding-top: 44px;

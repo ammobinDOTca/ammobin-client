@@ -35,7 +35,7 @@
     "introNoCount": "Ammobin checks retailers every day and ranks what they sell by cost per round.",
     "findCalibre": "Find your calibre",
     "findPlaceholder": "9mm, .308, 12 gauge",
-    "findButton": "Compare",
+    "findButton": "See prices",
     "findNothing": "No calibre matches “{text}”. Try the short form, like .308 or 12 ga.",
     "toScale": "Popular calibres, drawn to scale.",
     "browse": "Browse by type",
@@ -61,7 +61,8 @@
       }
     },
     "retailersTitle": "{count} retailers in {provinces} province | {count} retailers in {provinces} provinces",
-    "retailersLink": "See them all"
+    "retailersLink": "See them all",
+    "quickHint": "Find a calibre (press /)"
   },
   "about": {
     "title": "About",
@@ -148,7 +149,13 @@
     "doubt": {
       "parts": "The title says these are blanks or reloading parts, not live rounds.",
       "cheap": "Much cheaper than similar listings. Check the pack size, or whether these are blanks or reloading parts."
-    }
+    },
+    "roundsNeeded": "Rounds you need",
+    "roundsPlaceholder": "500",
+    "rankedFor": "Ranked by what {count} rounds would cost you.",
+    "onePack": "1 pack",
+    "lowestTotal": "Lowest total",
+    "totalNote": "Totals leave out tax and shipping."
   },
   "itemTypes": {
     "title": "{type}",
@@ -207,5 +214,105 @@
     "home": "Go to the home page",
     "report": "Report it by email",
     "details": "Error details"
+  },
+  "parts": {
+    "heading": "What’s inside a round",
+    "pick": "Choose a round",
+    "loaded": "Loaded",
+    "apart": "Apart",
+    "slider": "Take the round apart",
+    "hint": "Drag it to turn it.",
+    "prices": "See {calibre} prices",
+    "seeInside": "See inside",
+    "close": "Put it back together",
+    "bullet": {
+      "name": "Bullet",
+      "text": "The part that flies. Its weight is the “gr” on the box."
+    },
+    "powder": {
+      "name": "Powder",
+      "text": "Burns in an instant. The gas pushes everything forward."
+    },
+    "case": {
+      "name": "Case",
+      "text": "Holds the round together and seals the chamber. Brass ones can be reloaded."
+    },
+    "primer": {
+      "name": "Primer",
+      "text": "The firing pin strikes it, and the spark lights the powder."
+    },
+    "priming": {
+      "name": "Priming",
+      "text": "Hidden inside the rim, where the pin strikes. That’s what “rimfire” means."
+    },
+    "shot": {
+      "name": "Shot",
+      "text": "The pellets. A bigger number on the box means smaller ones."
+    },
+    "wad": {
+      "name": "Wad",
+      "text": "A cup that keeps the pellets together down the barrel."
+    },
+    "hull": {
+      "name": "Hull",
+      "text": "The plastic tube. Its length is the 2¾\" on the box."
+    },
+    "head": {
+      "name": "Head",
+      "text": "The metal base the gun grips to pull the shell out."
+    },
+    "centerfire": "Inside a centerfire round",
+    "rimfire": "Inside a rimfire round",
+    "shotgun": "Inside a shotgun shell"
+  },
+  "map": {
+    "view": "View",
+    "views": {
+      "list": "Listings",
+      "map": "Price map"
+    },
+    "bulkWins": "Buying bigger packs of {calibre} saves up to {percent}% a round",
+    "boxWins": "Bigger packs of {calibre} aren’t cheaper right now",
+    "plain": "What {calibre} costs right now",
+    "intro": "Each dot is one listing. Further left is cheaper per round. Point at one to see it.",
+    "keys": "Price map. Use the arrow keys to step through the listings.",
+    "groups": {
+      "box": "Up to 50 rounds",
+      "bulk": "51 to 499 rounds",
+      "case": "500 rounds or more"
+    },
+    "from": "from {cost}",
+    "keyLow": "Lowest in its size",
+    "keyListing": "Listing",
+    "keyDoubt": "Doubtful price",
+    "beyond": "{count} listing outside this range not shown | {count} listings outside this range not shown"
+  },
+  "watch": {
+    "add": "Watch price",
+    "on": "Watching",
+    "title": "Calibres you’re watching",
+    "private": "Saved in this browser only.",
+    "checking": "Checking prices…",
+    "nothing": "Nothing listed now",
+    "same": "Same as {date}",
+    "down": "Down {change} since {date}",
+    "up": "Up {change} since {date}",
+    "remove": "Stop watching {calibre}"
+  },
+  "compare": {
+    "nav": "Compare",
+    "title": "Compare sizes",
+    "intro": "Stand calibres side by side at the same scale, next to a toonie.",
+    "add": "Add",
+    "full": "That’s {max}, the most that fit. Remove one to add another.",
+    "coin": "Toonie, 28 mm",
+    "remove": "Remove {calibre}",
+    "numbers": "By the numbers",
+    "price": "Lowest cost per round",
+    "diameter": "Bullet",
+    "case": "Case",
+    "length": "Overall length",
+    "note": "For shotgun shells, “bullet” is the outside of the hull and the length is loaded, before firing.",
+    "addLabel": "Add a calibre"
   }
 }

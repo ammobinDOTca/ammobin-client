@@ -1,16 +1,16 @@
 <template>
   <form class="calibre-search" role="search" @submit.prevent="submit">
-    <label for="calibre">{{ $t('home.findCalibre') }}</label>
+    <label :for="uid">{{ $t(pick ? 'compare.addLabel' : 'home.findCalibre') }}</label>
     <div class="calibre-box">
       <input
-        id="calibre"
+        :id="uid"
         v-model="text"
         type="text"
         role="combobox"
         aria-autocomplete="list"
-        aria-controls="calibre-options"
+        :aria-controls="`${uid}-options`"
         :aria-expanded="open ? 'true' : 'false'"
-        :aria-activedescendant="open && active >= 0 ? `calibre-option-${active}` : null"
+        :aria-activedescendant="open && active >= 0 ? `${uid}-option-${active}` : null"
         autocomplete="off"
         autocapitalize="off"
         spellcheck="false"
@@ -22,11 +22,11 @@
         @keydown.up.prevent="move(-1)"
         @keydown.esc="focused = false"
       />
-      <button type="submit">{{ $t('home.findButton') }}</button>
-      <ul v-show="open" id="calibre-options" role="listbox" :aria-label="$t('home.findCalibre')">
+      <button type="submit">{{ $t(pick ? 'compare.add' : 'home.findButton') }}</button>
+      <ul v-show="open" :id="`${uid}-options`" role="listbox" :aria-label="$t('home.findCalibre')">
         <li
           v-for="(m, i) in matches"
-          :id="`calibre-option-${i}`"
+          :id="`${uid}-option-${i}`"
           :key="m.itemType + m.name"
           role="option"
           :aria-selected="i === active ? 'true' : 'false'"
@@ -34,6 +34,7 @@
           @mousedown.prevent="go(m)"
           @mousemove="active = i"
         >
+          <i><cartridge :name="m.name" side /></i>
           <strong>{{ m.label }}</strong>
           <span v-if="m.aka">{{ m.aka }}</span>
           <em>{{ $t('default.' + m.itemType) }}</em>
@@ -45,11 +46,15 @@
 </template>
 
 <script lang="ts">
-import { Vue, Component } from 'vue-property-decorator'
+import { Vue, Component, Prop } from 'vue-property-decorator'
+import Cartridge from './cartridge.vue'
 import { searchCalibres, CalibreMatch } from './calibres'
 
-@Component({})
+@Component({ components: { Cartridge } })
 export default class CalibreSearch extends Vue {
+  @Prop({ default: 'calibre' }) uid: string
+  /** hand the calibre to the parent instead of opening its page */
+  @Prop({ type: Boolean }) pick: boolean
   text = ''
   active = -1
   focused = false
@@ -82,6 +87,11 @@ export default class CalibreSearch extends Vue {
   }
   go({ itemType, name }: CalibreMatch) {
     this.focused = false
+    this.$emit('go', name)
+    if (this.pick) {
+      this.text = ''
+      return
+    }
     this.$router.push(`/${this.$i18n.locale}/${itemType}/${name}`)
   }
 }
@@ -145,12 +155,22 @@ export default class CalibreSearch extends Vue {
   box-shadow: 0 14px 34px rgba(4, 18, 12, 0.35);
 }
 .calibre-box li {
+  --mm: 0.62px;
   display: flex;
   align-items: baseline;
   gap: 10px;
   padding: 11px 12px 7px;
   border-radius: 5px;
   cursor: pointer;
+}
+.calibre-box li i {
+  flex: none;
+  align-self: center;
+  width: 88px;
+  margin-top: -4px;
+}
+.calibre-box li strong {
+  white-space: nowrap;
 }
 .calibre-box li.active {
   background: #e4ece6;
@@ -167,5 +187,18 @@ export default class CalibreSearch extends Vue {
 .no-match {
   margin-top: 10px;
   color: var(--on-field-soft);
+}
+@media (max-width: 560px) {
+  .calibre-box li {
+    --mm: 0.42px;
+    flex-wrap: wrap;
+    gap: 0 10px;
+  }
+  .calibre-box li i {
+    width: 58px;
+  }
+  .calibre-box li em {
+    display: none;
+  }
 }
 </style>

@@ -4,8 +4,9 @@
     <template v-if="type === 'centerfire' || type === 'primer'">
       <circle r="48" fill="url(#paint-head)" />
       <circle r="44.5" fill="none" stroke="#7a5113" stroke-opacity=".55" stroke-width="1.5" />
-      <path :id="`stamp-${type}`" d="M0 31A31 31 0 1 1 .01 31" fill="none" />
-      <text class="stamp"><textPath :href="`#stamp-${type}`">AMMOBIN ★ CANADA ★</textPath></text>
+      <text v-for="l in letters" :key="l.turn" class="stamp" text-anchor="middle" :transform="`rotate(${l.turn})`" y="-29">
+        {{ l.letter }}
+      </text>
       <circle r="17" fill="#6d4a12" fill-opacity=".45" />
       <circle r="15.5" fill="url(#paint-primer)" />
     </template>
@@ -53,11 +54,20 @@
 
 <script lang="ts">
 import { Vue, Component, Prop } from 'vue-property-decorator'
+import { getCountry } from '~/helpers'
 
 /** The end-on view of a round, which is also how the ammo types differ from each other. */
 @Component({})
 export default class TypeMark extends Vue {
   @Prop() type: string
+  /** the headstamp, one letter at a time round the primer */
+  get letters() {
+    const text = `AMMOBIN ★ ${getCountry().toUpperCase()} ★ `
+    return text
+      .split('')
+      .map((letter, i) => ({ letter, turn: +((i * 360) / text.length - 150).toFixed(1) }))
+      .filter((l) => l.letter !== ' ')
+  }
   pellets = [
     [-14, 22],
     [14, 22],
@@ -79,12 +89,10 @@ export default class TypeMark extends Vue {
 }
 .stamp {
   fill: #5f3f0e;
-  font-size: 13.5px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 1.6px;
 }
 .stamp-big {
   font-size: 24px;
-  letter-spacing: 0;
 }
 </style>

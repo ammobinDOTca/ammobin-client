@@ -35,7 +35,7 @@
     "introNoCount": "Ammobin consulte les détaillants chaque jour et classe leurs produits par coût unitaire.",
     "findCalibre": "Trouvez votre calibre",
     "findPlaceholder": "9mm, .308, calibre 12",
-    "findButton": "Comparer",
+    "findButton": "Voir les prix",
     "findNothing": "Aucun calibre ne correspond à « {text} ». Essayez la forme courte, comme .308 ou 12 ga.",
     "toScale": "Calibres populaires, dessinés à l’échelle.",
     "browse": "Parcourir par type",
@@ -61,7 +61,8 @@
       }
     },
     "retailersTitle": "{count} détaillants dans {provinces} province | {count} détaillants dans {provinces} provinces",
-    "retailersLink": "Voir la liste complète"
+    "retailersLink": "Voir la liste complète",
+    "quickHint": "Trouver un calibre (touche /)"
   },
   "about": {
     "title": "À propos",
@@ -146,7 +147,13 @@
     "doubt": {
       "parts": "Selon le titre, ce sont des cartouches à blanc ou des composants, pas des cartouches chargées.",
       "cheap": "Beaucoup moins cher que les annonces semblables. Vérifiez la quantité, ou s’il s’agit de cartouches à blanc ou de composants."
-    }
+    },
+    "roundsNeeded": "Nombre voulu",
+    "roundsPlaceholder": "500",
+    "rankedFor": "Classé selon le coût de {count} cartouches.",
+    "onePack": "1 paquet",
+    "lowestTotal": "Total le plus bas",
+    "totalNote": "Les totaux excluent les taxes et la livraison."
   },
   "itemTypes": {
     "title": "{type}",
@@ -204,5 +211,105 @@
     "home": "Aller à l’accueil",
     "report": "Signaler par courriel",
     "details": "Détails de l’erreur"
+  },
+  "parts": {
+    "heading": "Ce que contient une cartouche",
+    "pick": "Choisir une cartouche",
+    "loaded": "Assemblée",
+    "apart": "Démontée",
+    "slider": "Démonter la cartouche",
+    "hint": "Faites-la glisser pour la tourner.",
+    "prices": "Voir les prix {calibre}",
+    "seeInside": "Voir l’intérieur",
+    "close": "Remonter la cartouche",
+    "bullet": {
+      "name": "Balle",
+      "text": "La partie qui vole. Son poids est le « gr » sur la boîte."
+    },
+    "powder": {
+      "name": "Poudre",
+      "text": "Elle brûle en un instant. Le gaz pousse tout vers l’avant."
+    },
+    "case": {
+      "name": "Douille",
+      "text": "Elle tient la cartouche et scelle la chambre. En laiton, elle peut être rechargée."
+    },
+    "primer": {
+      "name": "Amorce",
+      "text": "Le percuteur la frappe et l’étincelle allume la poudre."
+    },
+    "priming": {
+      "name": "Amorçage",
+      "text": "Caché dans le bourrelet, là où frappe le percuteur : c’est la percussion annulaire."
+    },
+    "shot": {
+      "name": "Plombs",
+      "text": "Plus le numéro sur la boîte est grand, plus les plombs sont petits."
+    },
+    "wad": {
+      "name": "Bourre",
+      "text": "Un godet qui garde les plombs groupés dans le canon."
+    },
+    "hull": {
+      "name": "Tube",
+      "text": "Le tube de plastique. Sa longueur est le 2¾ po sur la boîte."
+    },
+    "head": {
+      "name": "Culot",
+      "text": "La base métallique que le fusil agrippe pour extraire la cartouche."
+    },
+    "centerfire": "Dans une cartouche à percussion centrale",
+    "rimfire": "Dans une cartouche à percussion annulaire",
+    "shotgun": "Dans une cartouche de chasse"
+  },
+  "map": {
+    "view": "Affichage",
+    "views": {
+      "list": "Annonces",
+      "map": "Carte des prix"
+    },
+    "bulkWins": "Acheter de plus gros formats de {calibre} fait économiser jusqu’à {percent} % par cartouche",
+    "boxWins": "Les gros formats de {calibre} ne sont pas moins chers en ce moment",
+    "plain": "Ce que coûte le {calibre} en ce moment",
+    "intro": "Chaque point est une annonce. Plus à gauche, moins cher par cartouche. Pointez-en un pour le voir.",
+    "keys": "Carte des prix. Utilisez les flèches pour parcourir les annonces.",
+    "groups": {
+      "box": "Jusqu’à 50 cartouches",
+      "bulk": "De 51 à 499 cartouches",
+      "case": "500 cartouches ou plus"
+    },
+    "from": "à partir de {cost}",
+    "keyLow": "Le plus bas de son format",
+    "keyListing": "Annonce",
+    "keyDoubt": "Prix douteux",
+    "beyond": "{count} annonce hors de cette plage non affichée | {count} annonces hors de cette plage non affichées"
+  },
+  "watch": {
+    "add": "Suivre le prix",
+    "on": "Prix suivi",
+    "title": "Calibres suivis",
+    "private": "Enregistré dans ce navigateur seulement.",
+    "checking": "Vérification des prix…",
+    "nothing": "Rien d’affiché",
+    "same": "Inchangé depuis le {date}",
+    "down": "En baisse de {change} depuis le {date}",
+    "up": "En hausse de {change} depuis le {date}",
+    "remove": "Ne plus suivre {calibre}"
+  },
+  "compare": {
+    "nav": "Comparer",
+    "title": "Comparer les tailles",
+    "intro": "Placez les calibres côte à côte, à la même échelle, à côté d’une pièce de 2 $.",
+    "add": "Ajouter",
+    "full": "C’est {max}, le maximum. Retirez-en un pour en ajouter un autre.",
+    "coin": "Pièce de 2 $, 28 mm",
+    "remove": "Retirer {calibre}",
+    "numbers": "En chiffres",
+    "price": "Coût unitaire le plus bas",
+    "diameter": "Balle",
+    "case": "Douille",
+    "length": "Longueur totale",
+    "note": "Pour les cartouches de chasse, « balle » désigne l’extérieur du tube et la longueur est celle d’une cartouche chargée.",
+    "addLabel": "Ajouter un calibre"
   }
 }

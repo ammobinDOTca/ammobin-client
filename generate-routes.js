@@ -6,6 +6,7 @@ module.exports.generateRoutes = (prod, region) => {
   return langs.reduce((routes, lang) => {
     let lst = [
       'about',
+      'compare',
       'rimfire',
       'shotgun',
       'centerfire',

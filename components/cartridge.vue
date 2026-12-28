@@ -8,12 +8,12 @@
     focusable="false"
   >
     <g :transform="transform">
-      <path v-for="(part, i) in drawing.parts" :key="i" :d="part.d" :fill="part.fill" />
+      <path v-for="(part, i) in drawing.parts" :key="i" :d="part.d" :fill="part.fill" :class="part.kind" />
       <text
         v-if="drawing.print"
         y="24"
         text-anchor="middle"
-        class="hull-print"
+        class="hull-print nose"
         :class="{ dark: drawing.darkPrint, small: drawing.print.length > 2 }"
       >
         {{ drawing.print }}
@@ -29,6 +29,8 @@ import { cartridges, shells, Cartridge as Spec } from './cartridge-data'
 interface Part {
   d: string
   fill: string
+  /** which part moves when the drawing opens */
+  kind?: string
 }
 interface Drawing {
   length: number
@@ -69,12 +71,12 @@ function drawCartridge(spec: Spec): Drawing {
   const parts: Part[] = []
 
   if (mouth > 0) {
-    parts.push({ d: bulletPath(bullet / 2, mouth, spec.bullet), fill: paint(spec.lead ? 'lead' : 'copper') })
+    parts.push({ d: bulletPath(bullet / 2, mouth, spec.bullet), fill: paint(spec.lead ? 'lead' : 'copper'), kind: 'nose' })
   }
   if (shoulder) {
     const neckEnd = mouth + bullet * 0.95
     const shoulderEnd = neckEnd + (shoulderHalf - neckHalf) / Math.tan(0.44)
-    parts.push({ d: slice(neckHalf, mouth, neckHalf, neckEnd), fill: brass })
+    parts.push({ d: slice(neckHalf, mouth, neckHalf, neckEnd), fill: paint('brass-neck') })
     parts.push({ d: slice(neckHalf, neckEnd, shoulderHalf, shoulderEnd), fill: paint('brass-shade') })
     parts.push({ d: slice(shoulderHalf, shoulderEnd, baseHalf, bodyEnd), fill: brass })
   } else {
@@ -101,8 +103,9 @@ function drawShell({ mm, hull }: { mm: number[]; hull: string }): Drawing {
       {
         d: `M${n(-hullHalf)} ${n(brassTop)}V2.4Q${n(-hullHalf)} 0 ${n(-hullHalf + 2.4)} 0H${n(hullHalf - 2.4)}Q${n(hullHalf)} 0 ${n(hullHalf)} 2.4V${n(brassTop)}Z`,
         fill: paint(`hull-${hull}`),
+        kind: 'nose',
       },
-      { d: slice(hullHalf, 3.4, hullHalf, 4), fill: 'rgba(0,0,0,.22)' },
+      { d: slice(hullHalf, 3.4, hullHalf, 4), fill: 'rgba(0,0,0,.22)', kind: 'nose' },
       { d: slice(baseHalf, brassTop, baseHalf, length - 1.6), fill: paint('brass') },
       { d: slice(baseHalf, brassTop + 1.4, baseHalf, brassTop + 2), fill: 'rgba(60,34,0,.35)' },
       { d: slice(rimHalf, length - 1.6, rimHalf, length), fill: paint('brass-shade') },
@@ -154,6 +157,10 @@ export default class Cartridge extends Vue {
 .cartridge {
   display: block;
   flex: none;
+  overflow: visible;
+}
+.cartridge .nose {
+  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 .hull-print {
   fill: #fff;

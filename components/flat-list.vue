@@ -48,7 +48,28 @@
             <option v-for="c in brands" :key="c" :value="c">{{ c.toLowerCase() }}</option>
           </select>
         </div>
-        <div class="filter-sort">
+        <div v-if="isAmmoType" class="filter-rounds">
+          <!-- keydown as well as change: safari sends no change event when enter is pressed in a number field -->
+          <label for="rounds">{{ $t('table.roundsNeeded') }}</label>
+          <input
+            id="rounds"
+            :value="rounds"
+            class="input"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            max="100000"
+            step="1"
+            list="rounds-ideas"
+            :placeholder="$t('table.roundsPlaceholder')"
+            @change="updateRounds($event.target.value)"
+            @keydown.enter="updateRounds($event.target.value)"
+          />
+          <datalist id="rounds-ideas">
+            <option v-for="n in [50, 100, 250, 500, 1000]" :key="n" :value="n" />
+          </datalist>
+        </div>
+        <div v-if="!rounds && view === 'list'" class="filter-sort">
           <label for="sort">{{ $t('table.sort') }}</label>
           <select
             id="sort"
@@ -62,12 +83,31 @@
       </div>
     </form>
 
-    <div v-if="filtered" class="filter-summary">
-      <button type="button" class="link" @click="clearFilters()">{{ $t('table.clear') }}</button>
+    <div class="view-bar">
+      <div v-if="isAmmoType" class="views" role="group" :aria-label="$t('map.view')">
+        <button
+          v-for="v in ['list', 'map']"
+          :key="v"
+          type="button"
+          :aria-pressed="view === v ? 'true' : 'false'"
+          @click="$emit('update:view', v)"
+        >
+          {{ $t('map.views.' + v) }}
+        </button>
+      </div>
+      <p v-if="rounds && view === 'list'">{{ $t('table.rankedFor', { count: number(rounds) }) }}</p>
+      <button v-if="filtered" type="button" class="link" @click="clearFilters()">{{ $t('table.clear') }}</button>
     </div>
 
     <div class="results" :class="{ busy: loading }" :aria-busy="loading ? 'true' : 'false'">
-      <div class="results-head">
+      <price-map
+        v-if="view === 'map' && listings.length"
+        :rows="rows"
+        :calibre="calibre"
+        :is-ammo="isAmmoType"
+        @open="itemClicked($event.link, rows.findIndex((r) => r.link === $event.link))"
+      />
+      <div v-if="view === 'list' && !rounds" class="results-head">
         <button
           v-for="column in columns"
           :key="column.field"
@@ -88,7 +128,8 @@
         <button v-if="filtered" type="button" class="button" @click="clearFilters()">{{ $t('table.clear') }}</button>
       </div>
 
-      <ul v-else>
+      <h2 v-if="view === 'list' && listings.length" class="visually-hidden">{{ $t('map.views.list') }}</h2>
+      <ul v-if="view === 'list' && listings.length" :class="{ ranked: rounds }">
         <li v-for="(row, index) in listings" :key="row.link + index" class="listing" :class="{ best: index === bestIndex }">
           <listing-image :src="row.img" :alt="''" :item-type="itemType" :sub-type="subType" />
           <div class="listing-name">
@@ -96,14 +137,22 @@
             <p>{{ row.vendor }}<template v-if="row.place">, {{ row.place }}</template></p>
           </div>
           <div class="listing-price">
-            <strong>{{ price(row.price) }}</strong>
-            <span v-if="row.count">{{ $tc('table.rounds', row.count, { count: number(row.count) }) }}</span>
+            <template v-if="row.packs">
+              <strong>{{ price(row.total) }}</strong>
+              <em v-if="index === bestIndex">{{ $t('table.lowestTotal') }}</em>
+              <span>{{ row.packs > 1 ? `${number(row.packs)} × ${price(row.price)}` : $t('table.onePack') }}</span>
+              <span>{{ $tc('table.rounds', row.packs * row.count, { count: number(row.packs * row.count) }) }}</span>
+            </template>
+            <template v-else>
+              <strong>{{ price(row.price) }}</strong>
+              <span v-if="row.count">{{ $tc('table.rounds', row.count, { count: number(row.count) }) }}</span>
+            </template>
           </div>
           <div class="listing-unit">
             <template v-if="row.unitCost">
               <strong>{{ unitCost(row.unitCost) }}</strong>
               <span>{{ $t(isAmmoType ? 'table.perRound' : 'table.each') }}</span>
-              <em v-if="index === bestIndex">{{ $t('table.lowest') }}</em>
+              <em v-if="index === bestIndex && !rounds">{{ $t('table.lowest') }}</em>
             </template>
             <span v-else>{{ $t('table.noCount') }}</span>
           </div>
@@ -135,7 +184,7 @@
       </button>
     </nav>
     <p v-if="listings.length" class="unit-note">
-      {{ $t('table.unitNote') }}
+      {{ $t('table.unitNote') }} {{ rounds ? $t('table.totalNote') : '' }}
       <nuxt-link :to="`/${$i18n.locale}/about#unit-costs`">{{ $t('about.incorrectCountTitle') }}</nuxt-link>
     </p>
   </div>
@@ -143,13 +192,13 @@
 
 <script lang="ts">
 import { Vue, Component, Prop } from 'vue-property-decorator'
-import { AMMO_TYPES } from './constants'
+import { AMMO_TYPES, PROVINCES } from './constants'
 import ListingImage from './listing-image.vue'
 import { brands } from 'ammobin-classifier'
 import { formatPrice, formatUnitCost, flagDoubtful } from '~/helpers'
 declare const BASE_API_URL: string
 
-@Component({ components: { ListingImage } })
+@Component({ components: { ListingImage, PriceMap: () => import('./price-map.vue') as any } })
 export default class FlatList extends Vue {
   $route: any
   $axios: any
@@ -158,7 +207,7 @@ export default class FlatList extends Vue {
   showFilters: boolean = false
 
   @Prop() rows
-  provinces = ['AB', 'BC', 'MB', 'NB', 'NS', 'NL', 'NT', 'NU', 'ON', 'PE', 'QC', 'SK', 'YT']
+  provinces = PROVINCES
 
   brands = [...brands.map(l => l[0]).sort(), 'UNKNOWN']
 
@@ -191,25 +240,39 @@ export default class FlatList extends Vue {
   @Prop() sortField //= 'minPrice'
   @Prop() sortOrder // = 'ASC'
   @Prop() brand
+  @Prop() rounds: number
+  @Prop({ default: 'list' }) view: string
+  /** readable name for headings */
+  @Prop() calibre: string
   // is the current item type ammo ? (as opposed to reloading)
   get isAmmoType() {
     return AMMO_TYPES.includes(this.itemType)
   }
   get listings() {
-    return flagDoubtful((this.rows || []) as any[], this.isAmmoType).map((row) => ({
+    // rows ranked by total were already checked against the whole set
+    const rows = this.rounds ? this.rows : flagDoubtful((this.rows || []) as any[], this.isAmmoType)
+    if (!this.rounds && this.sortField === 'unitCost') {
+      // a repaired pack size can move a listing, keep the page in order
+      const turn = this.sortOrder === 'DES' ? -1 : 1
+      rows.sort((a, b) => Number(!a.unitCost) - Number(!b.unitCost) || (a.unitCost - b.unitCost) * turn || 0)
+    }
+    return rows.map((row) => ({
       ...row,
       place: (row.provinces || []).length === 1 ? this.$t('provinces.' + row.provinces[0]) : null,
     }))
   }
   /** the cheapest believable listing, marked only when the list actually starts with it */
   get bestIndex() {
+    if (this.rounds) {
+      return this.page > 1 ? -1 : this.listings.findIndex((row) => !row.doubt)
+    }
     if (this.page > 1 || this.sortField !== 'unitCost' || this.sortOrder !== 'ASC') {
       return -1
     }
     return this.listings.findIndex((row) => row.unitCost && !row.doubt)
   }
   get filtered() {
-    return !!(this.query || this.province || this.vendor || this.brand)
+    return !!(this.query || this.province || this.vendor || this.brand || this.rounds)
   }
   price(value) {
     return formatPrice(value, this.$i18n.locale)
@@ -251,7 +314,7 @@ export default class FlatList extends Vue {
       record: {
         subType: this.subType,
         itemType: this.itemType,
-        ...this.rows[index],
+        ...this.rows.find((row) => row.link === link),
       },
     })
     if (!navigator.sendBeacon) {
@@ -275,6 +338,11 @@ export default class FlatList extends Vue {
     this.updateProvince(null)
     this.updateVendor(null)
     this.updateBrand(null)
+    this.updateRounds(null)
+  }
+  updateRounds(rounds) {
+    const count = Math.round(Number(rounds))
+    this.$emit('update:rounds', count > 0 ? Math.min(count, 100000) : null)
   }
   updateBrand(brand) {
     this.$emit('update:brand', brand || null)
@@ -310,7 +378,7 @@ export default class FlatList extends Vue {
 }
 .filters {
   display: grid;
-  grid-template-columns: minmax(220px, 1.4fr) 3fr;
+  grid-template-columns: minmax(200px, 1.3fr) 4fr;
   gap: 14px;
   align-items: end;
 }
@@ -319,14 +387,47 @@ export default class FlatList extends Vue {
 }
 .filter-selects {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 14px;
 }
 .filter-sort {
   display: none;
 }
-.filter-summary {
-  margin-top: 12px;
+.view-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  min-height: 44px;
+  margin-top: 20px;
+}
+.view-bar p {
+  color: var(--soft);
+}
+.views {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--panel);
+}
+.views button {
+  min-height: 40px;
+  padding: 4px 18px 1px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--soft);
+  font-weight: 600;
+  cursor: pointer;
+}
+.views button:hover {
+  color: var(--ink);
+}
+.views button[aria-pressed='true'] {
+  background: var(--bg);
+  box-shadow: 0 1px 3px rgba(8, 30, 20, 0.2);
+  color: var(--ink);
 }
 .listings .link {
   padding: 8px 0;
@@ -339,7 +440,7 @@ export default class FlatList extends Vue {
 }
 
 .results {
-  margin-top: 26px;
+  margin-top: 12px;
   transition: opacity 0.15s;
 }
 .results.busy {
@@ -432,8 +533,9 @@ export default class FlatList extends Vue {
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
-.listing-unit em {
-  margin-top: 4px;
+.listing-unit em,
+.listing-price em {
+  margin: 4px 0;
   padding: 3px 8px 0;
   border-radius: 4px;
   background: var(--blaze);
@@ -441,6 +543,17 @@ export default class FlatList extends Vue {
   font-size: 0.86rem;
   font-style: normal;
   font-weight: 700;
+}
+.ranked .listing-price strong {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.ranked .listing-unit strong {
+  font-size: 1.06rem;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 .listing .button {
   white-space: nowrap;
@@ -484,6 +597,7 @@ export default class FlatList extends Vue {
   }
   .filter-selects {
     display: none;
+    grid-auto-flow: row;
     grid-column: 1 / -1;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -518,7 +632,8 @@ export default class FlatList extends Vue {
     gap: 0 7px;
     text-align: left;
   }
-  .listing-unit em {
+  .listing-unit em,
+  .listing-price em {
     margin: 0;
   }
   .listing-price {

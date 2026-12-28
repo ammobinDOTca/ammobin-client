@@ -1,6 +1,8 @@
 import { isCrawler } from '~/helpers'
 
-const DEFAULT_STATE = {
+// a new object every time: on the server this runs once per visitor, and a shared one
+// hands the language of one visitor to another who arrives at the same moment
+const defaultState = () => ({
   isCrawler: undefined as boolean,
   locales: ['en', 'fr'],
   locale: 'en' as string,
@@ -8,10 +10,10 @@ const DEFAULT_STATE = {
     vendors: null as {}[],
     flatItems: new Map<string, any>()
   }
-}
-export const state = () => (DEFAULT_STATE)
+})
+export const state = defaultState
 
-declare type IState = typeof DEFAULT_STATE
+declare type IState = ReturnType<typeof defaultState>
 
 export const mutations = {
   setCrawler(state: IState, val: boolean) {

@@ -96,6 +96,31 @@ export function groupByProvince<T extends { name: string; provinces: string[] }>
     .sort((a, b) => b.vendors.length - a.vendors.length || a.code.localeCompare(b.code))
 }
 
+/** "25 rds", "1,000 Rounds", but not the 4 in "2 3/4" or the 8 in "#8" */
+const STATED_ROUNDS = /(?:^|[^\d.,/#-])(\d{1,2},\d{3}|\d{2,4})[ -]?(?:rds?|rnds?|rounds?)\b/gi
+
+/**
+ * The scraper sometimes takes the shot size or the bullet weight for the pack size: "#8 25rds"
+ * arrives as 8 rounds. When the title states exactly one round count, the title wins.
+ */
+export function repairCount<T extends { name: string; price?: number; count?: number; unitCost?: number }>(item: T): T {
+  if (!item.count || !item.unitCost || !item.price) {
+    return item
+  }
+  const stated: number[] = []
+  ;(item.name || '').replace(STATED_ROUNDS, (match, digits) => {
+    const count = Number(digits.replace(',', ''))
+    if (!stated.includes(count)) {
+      stated.push(count)
+    }
+    return match
+  })
+  if (stated.length !== 1 || stated[0] === item.count) {
+    return item
+  }
+  return { ...item, count: stated[0], unitCost: item.price / stated[0] }
+}
+
 /** titles that say outright they are not loaded ammo */
 const NOT_LIVE_AMMO = /\b(projectiles?|bullets?|brass|reloading|components?)\s+only\b|\bblanks?\b|\bunprimed\b/i
 
@@ -108,10 +133,11 @@ export type Doubt = 'parts' | 'cheap' | null
  *  - parts: the title itself says so (only checked for ammo)
  *  - cheap: under 45% of the typical cost on the page
  */
-export function flagDoubtful<T extends { name: string; unitCost?: number }>(
-  items: T[],
+export function flagDoubtful<T extends { name: string; price?: number; count?: number; unitCost?: number }>(
+  listings: T[],
   isAmmo: boolean
 ): (T & { doubt: Doubt })[] {
+  const items = isAmmo ? listings.map(repairCount) : listings
   const costs = items
     .map((i) => i.unitCost)
     .filter(Boolean)
@@ -121,4 +147,11 @@ export function flagDoubtful<T extends { name: string; unitCost?: number }>(
     const cheap = costs.length >= 8 && !!i.unitCost && i.unitCost < typical * 0.45
     return { ...i, doubt: isAmmo && NOT_LIVE_AMMO.test(i.name) ? 'parts' : cheap ? 'cheap' : null }
   })
+}
+
+/** cheapest believable listing per round, or null */
+export function cheapest<T extends { name: string; price?: number; count?: number; unitCost?: number }>(items: T[], isAmmo: boolean) {
+  return flagDoubtful(items, isAmmo)
+    .filter((i) => i.unitCost && !i.doubt)
+    .reduce((best, i) => (!best || i.unitCost < best.unitCost ? i : best), null as (T & { doubt: Doubt }) | null)
 }

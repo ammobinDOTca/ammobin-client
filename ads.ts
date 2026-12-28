@@ -26,7 +26,7 @@ export function getConfig(
         }
         : {
           //img: 'https://store-udt1amkaxd.mybigcommerce.com/content/ammobin/home-desktop-fr.png',
-          img: require('~/assets/home_fr.gif'),
+          img: '/sponsors/home_fr.gif' /* static, or nuxt prefetches it for everyone */,
           href: `https://canadafirstammo.ca/canadian-made/?${REF('desktop_FR')}`,
         }
     } else {
@@ -45,7 +45,7 @@ export function getConfig(
       }
       : {
         // img: 'https://store-udt1amkaxd.mybigcommerce.com/content/ammobin/home-desktop.png',
-        img: require('~/assets/home_en.gif'),
+        img: '/sponsors/home_en.gif',
         href: `https://canadafirstammo.ca/canadian-made/?${REF('homepage')}`,
       }
   }

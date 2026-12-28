@@ -11,6 +11,11 @@ export const calibresByType: { [itemType: string]: string[] } = {
   shotgun: names(shotgunGauges),
 }
 
+/** which page a calibre lives under */
+export function typeOf(name: string) {
+  return Object.keys(calibresByType).find((type) => calibresByType[type].includes(name))
+}
+
 const KEEP_CAPS = /^(NATO|ACP|AAC|AE|BMG|GAP|PRC|SIG|HMR|WSM|LR|WMR|FN|S&W)$/
 
 /** "7.92X57MMMAUSER" -> "7.92×57mm Mauser". Display only: urls and queries keep the classifier's name. */
@@ -70,15 +75,18 @@ export function searchCalibres(text: string, limit = 7): CalibreMatch[] {
   if (!query) {
     return []
   }
-  const rank = (keys: string[]) => {
+  // as typed, "300" is a better match for ".300 Win Mag" than for ".30-06"
+  const typed = text.trim().toLowerCase().replace(/^\./, '')
+  const rank = (keys: string[], name: string) => {
     if (keys.includes(query)) return 0
-    if (keys[0].startsWith(query)) return 1
-    if (keys.some((k) => k.startsWith(query))) return 2
-    if (keys.some((k) => k.includes(query))) return 3
+    if (name.toLowerCase().replace(/^\./, '').startsWith(typed)) return 1
+    if (keys[0].startsWith(query)) return 2
+    if (keys.some((k) => k.startsWith(query))) return 3
+    if (keys.some((k) => k.includes(query))) return 4
     return -1
   }
   return index
-    .map((c) => ({ c, r: rank(c.keys) }))
+    .map((c) => ({ c, r: rank(c.keys, c.name) }))
     .filter(({ r }) => r >= 0)
     .sort((a, b) => a.r - b.r)
     .slice(0, limit)

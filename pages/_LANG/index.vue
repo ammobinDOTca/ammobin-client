@@ -13,7 +13,7 @@
 
       <h2 class="visually-hidden">{{ $t('home.currentlyPopular') }}</h2>
       <ul class="lineup">
-        <li v-for="v in topCalibres" :key="v.subType">
+        <li v-for="(v, i) in topCalibres" :key="v.subType" :style="{ '--i': i }">
           <nuxt-link :to="`/${locale}/${v.itemType}/${v.subType}`">
             <cartridge :name="v.subType" />
             <span class="lineup-label">
@@ -27,6 +27,10 @@
     <p class="lineup-foot band">{{ $t('home.toScale') }}</p>
 
     <div class="band"><sponsorship :mobile="true" /></div>
+
+    <watch-list />
+
+    <inside-round :names="['7.62 NATO', '9MM', '.22 LR', '12 GA', '.50 BMG']" class="home-inside" />
 
     <section class="types-band band">
       <h2>{{ $t('home.browse') }}</h2>
@@ -58,9 +62,18 @@
         <h2>{{ $tc('home.retailersTitle', regions.length, { count: vendorCount, provinces: regions.length }) }}</h2>
         <nuxt-link :to="`/${locale}/about#supportedRetailers`">{{ $t('home.retailersLink') }}</nuxt-link>
       </div>
+      <div v-if="isCA" ref="map" class="map-box">
+        <retailer-map v-if="mapNear" :vendors="vendors" :active="province" @province="province = $event" />
+      </div>
       <dl class="regions">
-        <div v-for="r in regions" :key="r.code">
-          <dt>{{ $t('provinces.' + r.code) }}</dt>
+        <div
+          v-for="r in regions"
+          :key="r.code"
+          :class="{ on: province === r.code }"
+          @mouseenter="province = r.code"
+          @mouseleave="province = null"
+        >
+          <dt>{{ $te('provinces.' + r.code, 'en') ? $t('provinces.' + r.code) : r.code }}</dt>
           <dd>{{ r.names.join(', ') }}</dd>
         </div>
       </dl>
@@ -88,6 +101,8 @@ import Sponsorship from '~/components/sponsorship.vue'
 import Cartridge from '~/components/cartridge.vue'
 import CalibreSearch from '~/components/calibre-search.vue'
 import TypeMark from '~/components/type-mark.vue'
+import InsideRound from '~/components/inside-round.vue'
+import WatchList from '~/components/watch-list.vue'
 
 declare const BASE_API_URL: string
 declare const DOMAIN: string
@@ -108,7 +123,7 @@ declare const REGION: string
   async asyncData({ $axios }) {
     try {
       const f = await $axios.get(BASE_API_URL + 'graphql', {
-        params: { query: `{vendors{name provinces}}`, opName: 'vendors' },
+        params: { query: `{vendors{name provinces location link}}`, opName: 'vendors' },
       })
       return {
         vendors: f.data.data.vendors,
@@ -117,10 +132,15 @@ declare const REGION: string
       console.error('landing error', e)
     }
   },
-  components: { Sponsorship, Cartridge, CalibreSearch, TypeMark },
+  components: { Sponsorship, Cartridge, CalibreSearch, TypeMark, InsideRound, WatchList, RetailerMap: () => import('~/components/retailer-map.vue') as any },
 })
 export default class HomePage extends Vue {
-  vendors: { name: string; provinces: string[] }[] = []
+  vendors: { name: string; provinces: string[]; location: string; link: string }[] = []
+  $refs!: { map: HTMLElement }
+  isCA = REGION === 'CA'
+  mapNear = false
+  /** province lit up on the map */
+  province: string = null
   $t: any
   private getCountry = getCountry
 
@@ -143,6 +163,22 @@ export default class HomePage extends Vue {
   }))
 
   locale = this.$i18n.locale || 'en'
+
+  mounted() {
+    if (this.$refs.map) {
+      const near = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            near.disconnect()
+            this.mapNear = true
+          }
+        },
+        { rootMargin: '600px' }
+      )
+      near.observe(this.$refs.map)
+      this.$once('hook:beforeDestroy', () => near.disconnect())
+    }
+  }
 
   get vendorCount() {
     return (this.vendors || []).length
@@ -184,11 +220,18 @@ export default class HomePage extends Vue {
   align-items: center;
   text-decoration: none;
 }
-.lineup .cartridge {
-  transition: transform 0.18s ease-out;
+/* the bullets seat themselves when the page opens, and lift out again on hover */
+@keyframes seat {
+  from {
+    transform: translateY(-16px);
+  }
 }
-.lineup a:hover .cartridge {
-  transform: translateY(-10px);
+.lineup .nose {
+  animation: seat 0.55s cubic-bezier(0.5, 0, 0.3, 1.2) backwards;
+  animation-delay: calc(0.25s + var(--i) * 0.09s);
+}
+.lineup a:hover .nose {
+  transform: translateY(-6px);
 }
 .lineup-label {
   display: flex;
@@ -218,8 +261,10 @@ export default class HomePage extends Vue {
   font-size: 0.94rem;
 }
 
-.types-band {
+.home-inside {
   margin-top: 34px;
+}
+.types-band {
   padding-top: clamp(38px, 5vw, 60px);
   padding-bottom: clamp(38px, 5vw, 60px);
   background: var(--panel);
@@ -294,6 +339,15 @@ export default class HomePage extends Vue {
   padding: 14px 0 10px;
   border-top: 1px solid var(--rule);
 }
+.regions > div.on dt {
+  text-decoration: underline;
+  text-decoration-color: var(--blaze);
+  text-decoration-thickness: 3px;
+}
+.map-box {
+  aspect-ratio: 1000 / 484;
+  margin-top: 26px;
+}
 .regions dt {
   font-weight: 700;
 }
@@ -305,6 +359,11 @@ export default class HomePage extends Vue {
   margin-top: 28px;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .lineup .nose {
+    animation: none;
+  }
+}
 @media (max-width: 860px) {
   .hero-top {
     grid-template-columns: minmax(0, 1fr);
