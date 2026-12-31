@@ -13,7 +13,11 @@
     "contact": "Contact",
     "failedToLoad": "échec du chargement de la liste des munitions",
     "loading": "chargement",
-    "betaWarning": "Cette page est toujours en version bêta. S'il vous plaît soyez patient concernant les erreurs."
+    "betaWarning": "Cette page est toujours en version bêta. S'il vous plaît soyez patient concernant les erreurs.",
+    "skip": "Aller au contenu",
+    "menu": "Menu principal",
+    "source": "Code source",
+    "status": "État du site"
   },
   "home": {
     "title": "Bienvenue",
@@ -25,7 +29,40 @@
     "currentlyPopular": "Populaire présentement",
     "searching": "Recherche sur",
     "newBeta": "nouvelles fonctionnalités actuellement en version bêta",
-    "alternativeRegion": "Je suis situe en {country}. Essayer"
+    "alternativeRegion": "Je suis situe en {country}. Essayer",
+    "headline": "Les meilleurs prix de munitions en ligne au Canada",
+    "intro": "Ammobin consulte {count} détaillants chaque jour et classe leurs produits par coût unitaire.",
+    "introNoCount": "Ammobin consulte les détaillants chaque jour et classe leurs produits par coût unitaire.",
+    "findCalibre": "Trouvez votre calibre",
+    "findPlaceholder": "9mm, .308, calibre 12",
+    "findButton": "Voir les prix",
+    "findNothing": "Aucun calibre ne correspond à « {text} ». Essayez la forme courte, comme .308 ou 12 ga.",
+    "toScale": "Calibres populaires, dessinés à l’échelle.",
+    "browse": "Parcourir par type",
+    "types": {
+      "centerfire": "Carabine et arme de poing, {count} calibres",
+      "shotgun": "{count} calibres",
+      "rimfire": "{count} calibres",
+      "reloading": "Poudre, plomb, douilles et amorces"
+    },
+    "trustTitle": "Ce qu’Ammobin fait et ne fait pas",
+    "trust": {
+      "store": {
+        "title": "Ce n’est pas un magasin",
+        "text": "Aucune munition n’est vendue ici. Chaque lien ouvre la page du produit chez le détaillant."
+      },
+      "kickbacks": {
+        "title": "Aucun pot-de-vin",
+        "text": "Aucun détaillant ne paie pour être inscrit ou mieux classé."
+      },
+      "cookies": {
+        "title": "Aucun témoin (cookie)",
+        "text": "Aucune analyse tierce non plus. Activez Do Not Track et les compteurs du site s’arrêtent aussi."
+      }
+    },
+    "retailersTitle": "{count} détaillants dans {provinces} province | {count} détaillants dans {provinces} provinces",
+    "retailersLink": "Voir la liste complète",
+    "quickHint": "Trouver un calibre (touche /)"
   },
   "about": {
     "title": "À propos",
@@ -45,14 +82,20 @@
     "main3": "Aucune munitions ne sont vendues sur le site, nous affichons uniquement de liens vers les sites des détaillants.",
     "moreRetailers": "plus à venir...",
     "incorrectCountTitle": "Coûts unitaires incorrects",
-    "incorrectCountText": "Depuis le début d’Ammobin, les coûts unitaires ne sont pas corrects à 100%. Cela est en partie dû aux détaillants, y compris les flans ou les quantités multiples dans le titre. D'autres fois, ammobin-classifer analyse d'autres nombres dans le titre en tant que nombre d'éléments. Puisque ammobin utilise le déchiquetage automatisé, il n’est pas possible de corriger manuellement ces erreurs (il serait bien de ne pas avoir à les voir)."
+    "incorrectCountText": "Depuis le début d’Ammobin, les coûts unitaires ne sont pas corrects à 100%. Cela est en partie dû aux détaillants, y compris les flans ou les quantités multiples dans le titre. D'autres fois, ammobin-classifer analyse d'autres nombres dans le titre en tant que nombre d'éléments. Puisque ammobin utilise le déchiquetage automatisé, il n’est pas possible de corriger manuellement ces erreurs (il serait bien de ne pas avoir à les voir).",
+    "heading": "À propos de {domain}",
+    "pgp": "clé PGP",
+    "adsLink": "Prix, formats et règles pour les commanditaires",
+    "incorrectCountFlag": "Les annonces qui semblent beaucoup trop basses pour leur calibre sont signalées. Vérifiez la quantité chez le détaillant avant de commander.",
+    "adsTitle": "Commandites et publicité sur {domain}",
+    "sendEmail": "ou écrivez-moi à"
   },
   "links": {
     "french": "FR",
     "english": "EN"
   },
   "table": {
-    "search": "Rechercher",
+    "search": "Rechercher dans ces annonces",
     "pageSize": "Résultats par page",
     "calibre": "Calibre",
     "province": "Province",
@@ -61,25 +104,212 @@
     "of": "de",
     "name": "Nom",
     "price": "Prix",
-    "unitCost": "Coût unitaire*",
+    "unitCost": "Coût unitaire",
     "link": "Lien",
-    "noResult": "Pas de résultats",
+    "noResult": "Aucune annonce",
     "vendors": "les détaillants",
     "perRound": "par cartouche",
     "buyFrom": "Acheter chez",
     "show": "Afficher",
     "hide": "Masquer",
-    "showFilters": "Afficher les Filtres",
-    "hideFilters": "Masquer  les Filtres",
+    "showFilters": "Filtres",
+    "hideFilters": "Masquer",
     "title": "{type} prix | Ammobin.ca",
-    "description": "L'endroit pour trouver les meilleurs prix de {type} au {area}."
+    "description": "L'endroit pour trouver les meilleurs prix de {type} au {area}.",
+    "any": "Tous",
+    "sort": "Trier par",
+    "searchPlaceholder": "Barnaul, surplus, 00 buck",
+    "clear": "Effacer les filtres",
+    "sortBy": {
+      "unitCost": "Coût unitaire le plus bas",
+      "unitCostDown": "Coût unitaire le plus élevé",
+      "price": "Prix le plus bas",
+      "priceDown": "Prix le plus élevé",
+      "name": "Nom, A à Z",
+      "nameDown": "Nom, Z à A",
+      "vendor": "Détaillant, A à Z",
+      "vendorDown": "Détaillant, Z à A"
+    },
+    "rounds": "{count} unité | {count} unités",
+    "each": "l’unité",
+    "lowest": "Meilleur coût",
+    "noCount": "Quantité non précisée",
+    "view": "Voir l’offre",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "noResultText": "Aucun détaillant ne l’affiche en ce moment. Les prix sont mis à jour pendant la journée.",
+    "noResultFiltered": "Rien ne correspond à ces filtres.",
+    "unitNote": "Les coûts unitaires sont calculés à partir des titres et peuvent être inexacts.",
+    "failed": "Les annonces n’ont pas pu être chargées",
+    "failedText": "Le serveur de prix n’a pas répondu. Réessayez dans un instant.",
+    "retry": "Réessayer",
+    "brand": "Marque",
+    "doubt": {
+      "parts": "Selon le titre, ce sont des cartouches à blanc ou des composants, pas des cartouches chargées.",
+      "cheap": "Beaucoup moins cher que les annonces semblables. Vérifiez la quantité, ou s’il s’agit de cartouches à blanc ou de composants."
+    },
+    "roundsNeeded": "Nombre voulu",
+    "roundsPlaceholder": "500",
+    "rankedFor": "Classé selon le coût de {count} cartouches.",
+    "onePack": "1 paquet",
+    "lowestTotal": "Total le plus bas",
+    "totalNote": "Les totaux excluent les taxes et la livraison."
   },
   "itemTypes": {
     "title": "{type}",
-    "description": "{type} au ammobin.ca."
+    "description": "{type} au ammobin.ca.",
+    "intro": "Tous les calibres suivis, dessinés à la même échelle. Choisissez-en un pour comparer les prix.",
+    "filter": "Trouver un calibre",
+    "filterPlaceholder": ".308, 6.5, 9mm",
+    "rifle": "Carabine",
+    "handgun": "Arme de poing",
+    "unknown": "Annonces non classées",
+    "unknownText": "sont des produits que nous n’avons pas pu placer dans l’un de ces groupes."
   },
   "subType": {
-    "title": "Meilluers prix de {subType} au {area}",
-    "description": "L'endroit pour trouver les meilleurs prix de {subType} au {area}.."
+    "title": "Meilleurs prix de {subType} au {area}",
+    "description": "L'endroit pour trouver les meilleurs prix de {subType} au {area}..",
+    "titleProvince": "Meilleurs prix de {subType} ({area})",
+    "alsoSoldAs": "Aussi vendu sous le nom {aka}.",
+    "from": "À partir de",
+    "dimensions": "Balle {bullet}, douille {case}, longueur totale {length}",
+    "shell": "Dessiné comme une cartouche de {length}"
+  },
+  "provinces": {
+    "AB": "Alberta",
+    "BC": "Colombie-Britannique",
+    "MB": "Manitoba",
+    "NB": "Nouveau-Brunswick",
+    "NL": "Terre-Neuve-et-Labrador",
+    "NS": "Nouvelle-Écosse",
+    "NT": "Territoires du Nord-Ouest",
+    "NU": "Nunavut",
+    "ON": "Ontario",
+    "PE": "Île-du-Prince-Édouard",
+    "QC": "Québec",
+    "SK": "Saskatchewan",
+    "YT": "Yukon"
+  },
+  "sponsorship": {
+    "title": "Commandites",
+    "price": "À partir de 5 $ CA par mois pour un emplacement sur une page, en anglais et en français.",
+    "languages": "Votre publicité peut changer selon la langue du visiteur.",
+    "relevant": "Les images doivent être liées aux armes à feu au Canada et approuvées par Ammobin.",
+    "hosting": "Envoyez un PNG ou un GIF à l’avance. Il est servi par le CDN d’Ammobin.",
+    "link": "Les publicités doivent mener directement à votre site.",
+    "tracking": "Les clics peuvent être signalés à une adresse de votre propre domaine, sans tiers.",
+    "size": "Bannière, 468 × 60 px",
+    "interested": "Intéressé? Écrivez à",
+    "open": "Cet espace publicitaire est libre.",
+    "openLink": "Commanditer cette page"
+  },
+  "error": {
+    "title": "Une erreur est survenue",
+    "text": "La page n’a pas pu être affichée. Revenir à l’accueil règle souvent le problème.",
+    "notFound": "Page introuvable",
+    "notFoundText": "L’adresse est peut-être ancienne ou mal saisie.",
+    "home": "Aller à l’accueil",
+    "report": "Signaler par courriel",
+    "details": "Détails de l’erreur"
+  },
+  "parts": {
+    "heading": "Ce que contient une cartouche",
+    "pick": "Choisir une cartouche",
+    "loaded": "Assemblée",
+    "apart": "Démontée",
+    "slider": "Démonter la cartouche",
+    "hint": "Faites-la glisser pour la tourner.",
+    "prices": "Voir les prix {calibre}",
+    "seeInside": "Voir l’intérieur",
+    "close": "Remonter la cartouche",
+    "bullet": {
+      "name": "Balle",
+      "text": "La partie qui vole. Son poids est le « gr » sur la boîte."
+    },
+    "powder": {
+      "name": "Poudre",
+      "text": "Elle brûle en un instant. Le gaz pousse tout vers l’avant."
+    },
+    "case": {
+      "name": "Douille",
+      "text": "Elle tient la cartouche et scelle la chambre. En laiton, elle peut être rechargée."
+    },
+    "primer": {
+      "name": "Amorce",
+      "text": "Le percuteur la frappe et l’étincelle allume la poudre."
+    },
+    "priming": {
+      "name": "Amorçage",
+      "text": "Caché dans le bourrelet, là où frappe le percuteur : c’est la percussion annulaire."
+    },
+    "shot": {
+      "name": "Plombs",
+      "text": "Plus le numéro sur la boîte est grand, plus les plombs sont petits."
+    },
+    "wad": {
+      "name": "Bourre",
+      "text": "Un godet qui garde les plombs groupés dans le canon."
+    },
+    "hull": {
+      "name": "Tube",
+      "text": "Le tube de plastique. Sa longueur est le 2¾ po sur la boîte."
+    },
+    "head": {
+      "name": "Culot",
+      "text": "La base métallique que le fusil agrippe pour extraire la cartouche."
+    },
+    "centerfire": "Dans une cartouche à percussion centrale",
+    "rimfire": "Dans une cartouche à percussion annulaire",
+    "shotgun": "Dans une cartouche de chasse"
+  },
+  "map": {
+    "view": "Affichage",
+    "views": {
+      "list": "Annonces",
+      "map": "Carte des prix"
+    },
+    "bulkWins": "Acheter de plus gros formats de {calibre} fait économiser jusqu’à {percent} % par cartouche",
+    "boxWins": "Les gros formats de {calibre} ne sont pas moins chers en ce moment",
+    "plain": "Ce que coûte le {calibre} en ce moment",
+    "intro": "Chaque point est une annonce. Plus à gauche, moins cher par cartouche. Pointez-en un pour le voir.",
+    "keys": "Carte des prix. Utilisez les flèches pour parcourir les annonces.",
+    "groups": {
+      "box": "Jusqu’à 50 cartouches",
+      "bulk": "De 51 à 499 cartouches",
+      "case": "500 cartouches ou plus"
+    },
+    "from": "à partir de {cost}",
+    "keyLow": "Le plus bas de son format",
+    "keyListing": "Annonce",
+    "keyDoubt": "Prix douteux",
+    "beyond": "{count} annonce hors de cette plage non affichée | {count} annonces hors de cette plage non affichées"
+  },
+  "watch": {
+    "add": "Suivre le prix",
+    "on": "Prix suivi",
+    "title": "Calibres suivis",
+    "private": "Enregistré dans ce navigateur seulement.",
+    "checking": "Vérification des prix…",
+    "nothing": "Rien d’affiché",
+    "same": "Inchangé depuis le {date}",
+    "down": "En baisse de {change} depuis le {date}",
+    "up": "En hausse de {change} depuis le {date}",
+    "remove": "Ne plus suivre {calibre}"
+  },
+  "compare": {
+    "nav": "Comparer",
+    "title": "Comparer les tailles",
+    "intro": "Placez les calibres côte à côte, à la même échelle, à côté d’une pièce de 2 $.",
+    "add": "Ajouter",
+    "full": "C’est {max}, le maximum. Retirez-en un pour en ajouter un autre.",
+    "coin": "Pièce de 2 $, 28 mm",
+    "remove": "Retirer {calibre}",
+    "numbers": "En chiffres",
+    "price": "Coût unitaire le plus bas",
+    "diameter": "Balle",
+    "case": "Douille",
+    "length": "Longueur totale",
+    "note": "Pour les cartouches de chasse, « balle » désigne l’extérieur du tube et la longueur est celle d’une cartouche chargée.",
+    "addLabel": "Ajouter un calibre"
   }
 }

@@ -36,7 +36,7 @@ function getHead(region): any[] {
         },
         {
           name: 'theme_color',
-          content: '#41b883',
+          content: '#143c2e',
         },
       ]
     case 'US':
@@ -59,7 +59,7 @@ function getHead(region): any[] {
         },
         {
           name: 'theme_color',
-          content: '#0A3161',
+          content: '#14294d',
         },
       ]
     default:
@@ -118,14 +118,12 @@ export default defineNuxtConfig({
     // },
   },
   loading: {
-    color: region === 'CA' ? '#4FC08D' : '#0A3161', // ToDO
+    color: '#ff6f1f',
     failedColor: '#bf5050',
     duration: 2000,
     continuous: true,
   },
   css: [
-    `purecss/build/pure${process.env.PROD ? '-min' : ''}.css`,
-    `purecss/build/grids-responsive${process.env.PROD ? '-min' : ''}.css`,
     join(__dirname, 'css/main.css'),
   ],
   head: {
@@ -136,6 +134,10 @@ export default defineNuxtConfig({
         name: 'image',
         content: `${BASE_URL}/icon-${region}.png`,
       },
+      { hid: 'og:image', property: 'og:image', content: `${BASE_URL}/share.jpg` },
+      { hid: 'og:image:width', property: 'og:image:width', content: '1200' },
+      { hid: 'og:image:height', property: 'og:image:height', content: '630' },
+      { hid: 'twitter:card', name: 'twitter:card', content: 'summary_large_image' },
       ...getHead(region),
     ],
     link: [...getLinks(region)],
@@ -154,7 +156,6 @@ export default defineNuxtConfig({
   },
   plugins: [
     '~/plugins/i18n',
-    { src: '~/plugins/vue-img', ssr: false },
     { src: '~/plugins/performance', ssr: false },
     { src: '~/plugins/error-reporter', ssr: false },
   ],
@@ -170,7 +171,7 @@ export default defineNuxtConfig({
   manifest: {
     start_url: '/?launcher=true',
     background_color: '#f4f4f4',
-    theme_color: region === 'US' ? '#6358ff' : '#41b883',
+    theme_color: region === 'US' ? '#14294d' : '#143c2e',
     display: 'standalone',
   },
   pwa: {
